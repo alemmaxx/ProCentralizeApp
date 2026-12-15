@@ -236,6 +236,11 @@ function renderEdit(i, isNew = false) {
           <button data-v="apk" class="${a.type === "apk" ? "on" : ""}">APK</button>
         </div></div>
       <div class="f ${a.type === "apk" ? "hide" : ""}" id="pcUrl"><label>Pautan</label><input class="in" type="url" data-k="url" value="${esc(a.url)}" placeholder="https://"></div>
+      <div class="f ${a.type === "apk" ? "hide" : ""}" id="pcOpen"><label>Buka</label>
+        <div class="seg" data-seg="inapp">
+          <button data-v="1" class="${a.inapp !== false ? "on" : ""}">Dalam app</button>
+          <button data-v="" class="${a.inapp === false ? "on" : ""}">Chrome</button>
+        </div></div>
       <div class="f ${a.type === "apk" ? "" : "hide"}" id="pcApk"><label>Pautan APK</label>
         <input class="in" type="url" id="apkUrl" value="${esc(a.apk)}" placeholder="https://procentralizeapp.web.app/apk/NamaApp">
       </div>
@@ -255,10 +260,11 @@ function renderEdit(i, isNew = false) {
   });
   root.querySelectorAll("[data-seg]").forEach(seg => seg.onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
-    a[seg.dataset.seg] = b.dataset.v;
+    a[seg.dataset.seg] = seg.dataset.seg === "inapp" ? b.dataset.v === "1" : b.dataset.v;
     seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
     q("#pcRm").classList.toggle("hide", a.plan !== "monthly");
     q("#pcUrl").classList.toggle("hide", a.type === "apk");
+    q("#pcOpen").classList.toggle("hide", a.type === "apk");
     q("#pcApk").classList.toggle("hide", a.type !== "apk");
     dirty = true;
   });
@@ -333,7 +339,7 @@ async function save() {
     id: a.id, name: a.name.trim(), cat: a.cat, type: a.type === "apk" ? "apk" : "web",
     url: a.type === "apk" ? "" : a.url.trim(), apk: a.apk || "", apkName: a.apkName || "", apkSize: a.apkSize || 0,
     img: a.img || "", plan: a.plan || "", price: a.plan === "monthly" ? a.price : 0, note: (a.note || "").trim(),
-    ms: (a.ms || "").trim(), en: (a.en || "").trim(), show: a.show !== false, c1: a.c1, c2: a.c2
+    ms: (a.ms || "").trim(), en: (a.en || "").trim(), show: a.show !== false, inapp: a.inapp !== false, c1: a.c1, c2: a.c2
   }));
   try {
     await F.setDoc(ref, { list: clean, updatedAt: F.serverTimestamp() });

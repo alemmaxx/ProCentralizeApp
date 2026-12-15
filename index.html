@@ -81,6 +81,21 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px}
   .name{font-size:16px}
   .logo{border-radius:26%}
 }
+
+/* ===== Paparan app dalam ProCentralize ===== */
+.viewer{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;background:var(--bg)}
+.viewer.show{display:flex}
+.vbar{flex:none;display:flex;align-items:center;gap:8px;height:52px;padding:0 8px;padding-top:env(safe-area-inset-top);box-sizing:content-box;background:#0b1410;border-bottom:1px solid var(--line)}
+.vbar button,.vbar a{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--text);background:none}
+.vbar button:active,.vbar a:active{background:#13241c}
+.vbar svg{width:22px;height:22px}
+.vbar .vt{flex:1;min-width:0;display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px}
+.vbar .vt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbar .vi{flex:none;width:28px;height:28px;border-radius:8px;background-size:cover;background-position:center;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.vbody{position:relative;flex:1;background:#fff}
+.vbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#fff}
+.vbody iframe.on{display:block}
+.vload{position:absolute;left:0;top:0;height:3px;width:0;background:var(--gold);transition:width 1.2s ease;z-index:2}
 </style>
 </head>
 <body>
@@ -96,6 +111,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px}
 
 <main class="wrap"><div class="grid" id="grid"></div></main>
 
+
+<div class="viewer" id="viewer">
+  <div class="vbar">
+    <button id="vBack" aria-label="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="vt"><span class="vi" id="vIcon"></span><span id="vName"></span></div>
+    <button id="vReload" aria-label="Muat semula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
+    <a id="vExt" target="_blank" rel="noopener" aria-label="Buka di Chrome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+  </div>
+  <div class="vbody" id="vBody"><div class="vload" id="vLoad"></div></div>
+</div>
 <footer><div class="wrap"><span>© <span id="yr"></span> ProCentralize</span></div></footer>
 
 <script>
@@ -143,7 +168,7 @@ function render(){
   $("#iosP").innerHTML = lang==="en" ? 'Tap the Share button ⬆️ in Safari, then choose <b style="display:inline;font-size:inherit">Add to Home Screen</b>.' : 'Tekan butang Kongsi ⬆️ di Safari, kemudian pilih <b style="display:inline;font-size:inherit">Tambah ke Skrin Utama</b>.';
   const html = PC.APPS.filter(a=>a.show!==false).map(a=>{
     const url = PC.link(a);
-    const attr = url ? `href="${esc(url)}"` + (a.type==="apk" ? ` data-apk="${esc(a.name)}"` : ` target="_blank" rel="noopener"`) : "";
+    const attr = url ? `href="${esc(url)}"` + (a.type==="apk" ? ` data-apk="${esc(a.name)}"` : (a.inapp!==false ? ` data-open="${esc(a.id)}"` : ` target="_blank" rel="noopener"`)) : "";
     const logo = a.img
       ? `<span class="logo pic"><img src="${esc(a.img)}" alt="${esc(a.name)}" fetchpriority="high" decoding="async"></span>`
       : `<span class="logo" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.ini)}</span>`;
@@ -159,9 +184,59 @@ function render(){
 
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{ lang=b.dataset.l; try{localStorage.setItem("pc_lang",lang)}catch(_){}; render(); });
 $("#adminLogo").addEventListener("click", e=>{ e.preventDefault(); PC.openAdmin(render); });
+/* ===== Buka app di dalam ProCentralize ===== */
+const frames = {};          // iframe yang dibuka kekal hidup (tukar app tanpa muat semula)
+let current = null;
+const ALLOW = "camera; microphone; geolocation; fullscreen; clipboard-read; clipboard-write; display-capture; autoplay; picture-in-picture; web-share; payment";
+function openApp(id, push){
+  const a = PC.APPS.find(x=>x.id===id); if(!a || !a.url) return;
+  current = id;
+  $("#vName").textContent = a.name;
+  const vi = $("#vIcon");
+  if (a.img) { vi.style.cssText = `background-image:url('${a.img}')`; vi.textContent = ""; }
+  else { vi.style.cssText = `background:linear-gradient(135deg,${a.c1},${a.c2})`; vi.textContent = a.ini; }
+  $("#vExt").href = a.url;
+  Object.values(frames).forEach(f=>f.classList.remove("on"));
+  let f = frames[id];
+  if (!f || f.dataset.src !== a.url) {
+    if (f) f.remove();
+    f = document.createElement("iframe");
+    f.setAttribute("allow", ALLOW);
+    f.setAttribute("allowfullscreen", "");
+    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    f.dataset.src = a.url;
+    const ld = $("#vLoad"); ld.style.transition="none"; ld.style.width="0"; requestAnimationFrame(()=>{ ld.style.transition="width 1.2s ease"; ld.style.width="80%"; });
+    f.onload = () => { ld.style.width="100%"; setTimeout(()=>{ ld.style.width="0"; }, 250); };
+    f.src = a.url;
+    $("#vBody").appendChild(f);
+    frames[id] = f;
+    const keys = Object.keys(frames);              // simpan maksimum 4 app terbuka
+    if (keys.length > 4) { const old = keys.find(k=>k!==id); frames[old].remove(); delete frames[old]; }
+  }
+  f.classList.add("on");
+  $("#viewer").classList.add("show");
+  document.body.style.overflow = "hidden";
+  if (push !== false) history.pushState({ pcApp: id }, "", "#" + id);
+}
+function closeApp(){
+  $("#viewer").classList.remove("show");
+  document.body.style.overflow = "";
+  current = null;
+}
+document.addEventListener("click", e=>{
+  const c = e.target.closest("a[data-open]"); if(!c) return;
+  e.preventDefault(); openApp(c.dataset.open);
+});
+$("#vBack").onclick = () => { if (history.state && history.state.pcApp) history.back(); else closeApp(); };
+$("#vReload").onclick = () => { const f = frames[current]; if (f) { f.src = f.dataset.src; } };
+window.addEventListener("popstate", e=>{
+  if (e.state && e.state.pcApp) openApp(e.state.pcApp, false); else closeApp();
+});
+
 $("#yr").textContent = new Date().getFullYear();
 render();
 PC.load().then(render);
+const h = location.hash.slice(1); if (h && PC.APPS.some(x=>x.id===h)) { history.replaceState(null,"",location.pathname); openApp(h); }
 };
 </script>
 </body>
