@@ -137,7 +137,7 @@ async function showPanel() {
 
 function thumb(a, cls = "th") {
   return a.img
-    ? `<span class="${cls}" style="background-image:url('${esc(a.img)}')"></span>`
+    ? `<span class="${cls}" style="background:#0b1410 url('${esc(a.img)}') center/contain no-repeat"></span>`
     : `<span class="${cls}" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(PC.initials(a.name))}</span>`;
 }
 function tags(a) {
