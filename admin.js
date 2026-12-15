@@ -238,10 +238,6 @@ function renderEdit(i, isNew = false) {
       <div class="f ${a.type === "apk" ? "hide" : ""}" id="pcUrl"><label>Pautan</label><input class="in" type="url" data-k="url" value="${esc(a.url)}" placeholder="https://"></div>
       <div class="f ${a.type === "apk" ? "" : "hide"}" id="pcApk"><label>Pautan APK</label>
         <input class="in" type="url" id="apkUrl" value="${esc(a.apk)}" placeholder="https://procentralizeapp.web.app/apk/NamaApp">
-        <small style="color:#6f877b;font-size:12px">atau upload fail:</small>
-        <div class="file"><span id="apkName">${a.apk && a.apkSize ? esc(a.apkName || "app.apk") + " · " + mb(a.apkSize) : "Tiada fail"}</span><button class="btn line sm" data-pick="apk">Muat naik</button></div>
-        <div class="bar" id="barApk"><i></i></div>
-        <input type="file" id="fApk" accept=".apk,application/vnd.android.package-archive" hidden>
       </div>
       <button class="btn red" style="width:100%" data-del>Padam app ini</button>
     </div>
@@ -267,7 +263,7 @@ function renderEdit(i, isNew = false) {
     dirty = true;
   });
   q("#apkUrl").oninput = e => { a.apk = e.target.value.trim(); a.apkName = ""; a.apkSize = 0; dirty = true; };
-  root.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => q(b.dataset.pick === "img" ? "#fImg" : "#fApk").click());
+  root.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => q("#fImg").click());
   const rm = q("[data-rmimg]"); if (rm) rm.onclick = () => { a.img = ""; dirty = true; renderEdit(i, isNew); };
   q("#fImg").onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
@@ -277,18 +273,6 @@ function renderEdit(i, isNew = false) {
       a.img = await upload(`procentralize/img/${a.id}-${Date.now()}.${ext}`, blob, { contentType: blob.type, cacheControl: LONG }, "#barImg");
       dirty = true; renderEdit(i, isNew);
     } catch (er) { say("Gagal muat naik gambar: " + (er.code || er.message), "bad"); }
-  };
-  q("#fApk").onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    if (!/\.apk$/i.test(f.name)) { say("Pilih fail .apk", "bad"); return; }
-    const fname = (a.name || "app").replace(/[^\w.-]+/g, "") + ".apk";
-    try {
-      q("#apkName").textContent = "Memuat naik " + f.name + "…";
-      a.apk = await upload(`procentralize/apk/${a.id}-${Date.now()}.apk`, f,
-        { contentType: "application/vnd.android.package-archive", contentDisposition: `attachment; filename="${fname}"`, cacheControl: LONG }, "#barApk");
-      a.apkName = f.name; a.apkSize = f.size; dirty = true;
-      renderEdit(i, isNew); say("APK dimuat naik ✓", "ok");
-    } catch (er) { q("#apkName").textContent = "Gagal"; say("Gagal muat naik APK: " + (er.code || er.message), "bad"); }
   };
   q("[data-del]").onclick = () => {
     if (!confirm(`Padam ${a.name || "app ini"}?`)) return;
@@ -304,7 +288,7 @@ function say(t, cls = "") { const m = root.querySelector("#pcMsg"); if (m) { m.t
 function problem(a) {
   if (!a.name.trim()) return "Isi nama app";
   if (a.plan === "monthly" && !(a.price > 0)) return a.name + ": isi harga RM";
-  if (a.type === "apk" && !/^https?:\/\/\S+/.test(a.apk || "")) return a.name + ": isi pautan APK atau upload fail";
+  if (a.type === "apk" && !/^https?:\/\/\S+/.test(a.apk || "")) return a.name + ": isi pautan APK";
   if (a.type !== "apk" && !/^https?:\/\/\S+/.test(a.url)) return a.name + ": pautan mesti bermula https://";
   return "";
 }
