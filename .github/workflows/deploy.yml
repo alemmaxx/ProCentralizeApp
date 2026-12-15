@@ -1,14 +1,24 @@
-name: Deploy ke Firebase Hosting
-# Firebase deploy: jalankan manual dari tab Actions selepas secret FIREBASE_SERVICE_ACCOUNT ditambah.
-# Untuk auto-deploy setiap push, tambah semula:  push: { branches: [main] }
+name: Deploy ke Firebase Hosting (procentralizeapp.web.app)
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
     steps:
+      - name: Semak secret
+        if: env.HAS_SA != 'true'
+        run: echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT belum ditambah — deploy Firebase dilangkau."
+
       - uses: actions/checkout@v4
+        if: env.HAS_SA == 'true'
+
       - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: env.HAS_SA == 'true'
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
