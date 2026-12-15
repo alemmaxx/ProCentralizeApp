@@ -33,7 +33,7 @@
     "redirects": [
       {
         "source": "/apk/:app",
-        "destination": "https://github.com/alemmaxx/:app/releases/latest/download/:app.apk",
+        "destination": "https://github.com/alemmaxx/:app/releases/latest",
         "type": 302
       }
     ]

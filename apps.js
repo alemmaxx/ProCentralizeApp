@@ -114,10 +114,10 @@
 
   /* ===== Panduan pasang APK (pop-up) ===== */
   var G = {
-    ms: { t: "Cara pasang", note: "Untuk telefon Android sahaja.", dl: "Muat turun APK", close: "Tutup",
+    ms: { t: "Cara pasang", note: "Untuk telefon Android sahaja.", dl: "Muat turun APK", close: "Tutup", ver: "Versi terkini",
       s: ["Tekan <b>Download anyway</b>", "Buka fail, tekan <b>Install</b>", "Jika keluar Play Protect, tekan <b>More details</b>",
           "Tekan <b>Install without scanning</b>", "Siap! Tekan <b>Open</b>"] },
-    en: { t: "How to install", note: "For Android phones only.", dl: "Download APK", close: "Close",
+    en: { t: "How to install", note: "For Android phones only.", dl: "Download APK", close: "Close", ver: "Latest version",
       s: ["Tap <b>Download anyway</b>", "Open the file, tap <b>Install</b>", "If Play Protect appears, tap <b>More details</b>",
           "Tap <b>Install without scanning</b>", "Done! Tap <b>Open</b>"] }
   };
@@ -148,10 +148,34 @@
     var esc = function (s) { return String(s || "").replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
     box.innerHTML =
       '<div class="bx"><div class="hd"><b>' + g.t + " " + esc(name) + '</b><button class="x" data-x aria-label="' + g.close + '">✕</button></div>' +
-      '<div class="bd"><p class="nt">' + g.note + "</p>" +
+      '<div class="bd"><p class="nt">' + g.note + ' <span id="pcVer"></span></p>' +
       g.s.map(function (t, i) { return '<div class="st"><p><i>' + (i + 1) + "</i><span>" + t + '</span></p><img src="' + BASE + "img/apk-" + (i + 1) + '.jpg" alt="" loading="lazy"></div>'; }).join("") +
       '</div><div class="ft"><a class="dl" href="' + esc(url) + '" download>⬇ ' + g.dl + "</a></div></div>";
     box.classList.add("show"); document.body.style.overflow = "hidden";
+    resolveApk(url).then(function (r) {
+      if (!r) return;
+      var dl = box.querySelector(".dl"); if (dl) { dl.href = r.url; dl.textContent = "⬇ " + g.dl + " " + r.tag; }
+      var v = box.querySelector("#pcVer"); if (v) v.textContent = "· " + g.ver + ": " + r.tag;
+    });
+  }
+
+  /* Pautan /apk/NamaApp → cari fail .apk dalam Release terbaru GitHub (nama fail boleh ada versi) */
+  var OWNER = "alemmaxx", apkCache = {};
+  function resolveApk(url) {
+    var m = String(url).match(/\/apk\/([\w.-]+)\/?$/);
+    if (!m) return Promise.resolve(null);
+    var app = m[1];
+    if (apkCache[app]) return apkCache[app];
+    apkCache[app] = fetch("https://api.github.com/repos/" + OWNER + "/" + app + "/releases/latest", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.assets) return null;
+        var apks = j.assets.filter(function (a) { return /\.apk$/i.test(a.name); });
+        var best = apks.find(function (a) { return /v?\d+\.\d+/.test(a.name); }) || apks[0];
+        return best ? { url: best.browser_download_url, tag: j.tag_name || "" } : null;
+      })
+      .catch(function () { return null; });
+    return apkCache[app];
   }
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[data-apk]");
