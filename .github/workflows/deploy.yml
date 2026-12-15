@@ -1,7 +1,7 @@
 name: Deploy ke Firebase Hosting
+# Firebase deploy: jalankan manual dari tab Actions selepas secret FIREBASE_SERVICE_ACCOUNT ditambah.
+# Untuk auto-deploy setiap push, tambah semula:  push: { branches: [main] }
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 jobs:
   deploy:

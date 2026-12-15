@@ -4,6 +4,7 @@
    DEFAULTS hanya dipakai sebelum admin simpan kali pertama.
    ===================================================================== */
 (function () {
+  var BASE = (document.currentScript && document.currentScript.src || location.href).replace(/[^/]*$/, "");
   var FIREBASE = {
     apiKey: "AIzaSyDIncQ3Nt6v6_WbMCs42t81DZVg6f35Hwc",
     authDomain: "kukusanmy.firebaseapp.com",
@@ -100,7 +101,7 @@
 
   /* Buka pop-up admin (dimuat hanya bila logo ditekan) */
   async function openAdmin(onSaved) {
-    var m = await import("/admin.js");
+    var m = await import(BASE + "admin.js");
     m.open(onSaved);
   }
 
