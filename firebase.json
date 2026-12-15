@@ -13,6 +13,24 @@
     ],
     "headers": [
       {
+        "source": "/apk/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store, max-age=0"
+          }
+        ]
+      },
+      {
+        "source": "apk-map.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store, max-age=0"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(html|js|json|svg)",
         "headers": [
           {
