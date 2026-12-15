@@ -236,8 +236,10 @@ function renderEdit(i, isNew = false) {
           <button data-v="apk" class="${a.type === "apk" ? "on" : ""}">APK</button>
         </div></div>
       <div class="f ${a.type === "apk" ? "hide" : ""}" id="pcUrl"><label>Pautan</label><input class="in" type="url" data-k="url" value="${esc(a.url)}" placeholder="https://"></div>
-      <div class="f ${a.type === "apk" ? "" : "hide"}" id="pcApk"><label>Fail APK</label>
-        <div class="file"><span id="apkName">${a.apk ? esc(a.apkName || "app.apk") + " · " + mb(a.apkSize) : "Belum ada fail"}</span><button class="btn line sm" data-pick="apk">${a.apk ? "Tukar" : "Muat naik"}</button></div>
+      <div class="f ${a.type === "apk" ? "" : "hide"}" id="pcApk"><label>Pautan APK</label>
+        <input class="in" type="url" id="apkUrl" value="${esc(a.apk)}" placeholder="https://procentralizeapp.web.app/apk/NamaApp">
+        <small style="color:#6f877b;font-size:12px">atau upload fail:</small>
+        <div class="file"><span id="apkName">${a.apk && a.apkSize ? esc(a.apkName || "app.apk") + " · " + mb(a.apkSize) : "Tiada fail"}</span><button class="btn line sm" data-pick="apk">Muat naik</button></div>
         <div class="bar" id="barApk"><i></i></div>
         <input type="file" id="fApk" accept=".apk,application/vnd.android.package-archive" hidden>
       </div>
@@ -264,6 +266,7 @@ function renderEdit(i, isNew = false) {
     q("#pcApk").classList.toggle("hide", a.type !== "apk");
     dirty = true;
   });
+  q("#apkUrl").oninput = e => { a.apk = e.target.value.trim(); a.apkName = ""; a.apkSize = 0; dirty = true; };
   root.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => q(b.dataset.pick === "img" ? "#fImg" : "#fApk").click());
   const rm = q("[data-rmimg]"); if (rm) rm.onclick = () => { a.img = ""; dirty = true; renderEdit(i, isNew); };
   q("#fImg").onchange = async e => {
@@ -301,7 +304,7 @@ function say(t, cls = "") { const m = root.querySelector("#pcMsg"); if (m) { m.t
 function problem(a) {
   if (!a.name.trim()) return "Isi nama app";
   if (a.plan === "monthly" && !(a.price > 0)) return a.name + ": isi harga RM";
-  if (a.type === "apk" && !a.apk) return a.name + ": muat naik fail APK";
+  if (a.type === "apk" && !/^https?:\/\/\S+/.test(a.apk || "")) return a.name + ": isi pautan APK atau upload fail";
   if (a.type !== "apk" && !/^https?:\/\/\S+/.test(a.url)) return a.name + ": pautan mesti bermula https://";
   return "";
 }
