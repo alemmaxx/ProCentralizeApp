@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ProCentralize — App Buatan Malaysia</title>
+<meta name="description" content="App pendidikan, bisnes dan kreatif buatan Malaysia. Cuba sekarang.">
+<meta name="theme-color" content="#fbf5e6">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ProCentralize — App Buatan Malaysia">
+<meta property="og:description" content="ProMultiCam, ProKuiz+, ProKuiz School, ProSewa, ProAttendance & ProScreenRecord.">
+<meta property="og:url" content="https://procentralizeapp.web.app/iklan/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fbf5e6;--paper:#fffdf7;--ink:#13261c;--muted:#5b6b61;--line:#eadfc4;
+  --green:#00704a;--deep:#1e3932;--chili:#d9432f;--gold:#e8b53f;--wa:#25d366;
+  --radius:22px;--shadow:0 14px 34px rgba(11,47,32,.14);
+  --head:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;padding-bottom:84px}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{width:min(1080px,100% - 32px);margin:0 auto}
+
+/* Hero */
+.hero{position:relative;isolation:isolate;text-align:center;padding:calc(34px + env(safe-area-inset-top)) 0 34px;overflow:hidden;min-height:min(86vh,86svh,760px);display:flex;align-items:center;justify-content:center}
+.hero::before{content:"";position:absolute;inset:-40px;z-index:-2;opacity:.22;
+  background:
+   radial-gradient(260px 260px at 12% 20%,#ff8a00,transparent 70%),
+   radial-gradient(240px 240px at 88% 18%,#3b82f6,transparent 70%),
+   radial-gradient(300px 300px at 80% 85%,#22c55e,transparent 70%),
+   radial-gradient(260px 260px at 15% 82%,#ec4899,transparent 70%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(251,245,230,.4) 0%,var(--cream) 100%)}
+.logo{width:120px;height:120px;margin:0 auto 16px;border-radius:50%;box-shadow:0 8px 24px rgba(30,57,50,.25);background:#0f2219;padding:22px}
+h1{font-family:var(--head);font-weight:800;margin:0 auto;max-width:900px;letter-spacing:-.02em;color:var(--green)}
+h1 span{display:block}
+.h1a{font-size:clamp(40px,11vw,76px);line-height:1.04}
+.h1b{font-size:clamp(19px,5.2vw,34px);line-height:1.25;margin-top:10px;font-weight:700;letter-spacing:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:999px;padding:14px 24px;font:700 16px var(--body);text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-wa{background:var(--wa);color:#05301a;box-shadow:0 10px 24px rgba(37,211,102,.3)}
+.btn-ghost{background:var(--paper);color:var(--green);border:1.5px solid var(--green)}
+.btn-order{background:var(--green);color:#fff;box-shadow:0 10px 24px rgba(0,112,74,.3)}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* Bahasa */
+.lang{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:30;display:flex;align-items:center;gap:2px;background:rgba(255,253,247,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:4px 6px;box-shadow:0 6px 18px rgba(11,47,32,.12)}
+.lang button{border:0;background:none;font:800 13px var(--body);letter-spacing:.06em;color:var(--muted);padding:6px 9px;border-radius:999px;cursor:pointer}
+.lang button.on{background:var(--green);color:#fff}
+.lang i{font-style:normal;color:var(--line)}
+
+/* Seksyen */
+section{padding:56px 0 8px}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--chili);text-align:center}
+h2{font-family:var(--head);font-weight:800;font-size:clamp(28px,6.4vw,42px);line-height:1.1;text-align:center;margin:6px 0 22px;letter-spacing:-.01em}
+
+/* Kad app */
+.menu{display:grid;gap:22px;grid-template-columns:1fr}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;text-decoration:none}
+.card .ph{position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.card .ph::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 30% 10%,rgba(255,255,255,.28),transparent 60%)}
+.phone{position:relative;z-index:1;height:80%;aspect-ratio:9/16;border-radius:22px;background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.55);box-shadow:0 18px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;transform:rotate(-6deg)}
+.phone b{font:800 clamp(26px,7vw,34px) var(--body);letter-spacing:-.03em}
+.phone small{font-size:11px;font-weight:700;opacity:.9;text-align:center;padding:0 6px;line-height:1.2}
+.card .price.free{background:var(--green);box-shadow:0 6px 16px rgba(0,112,74,.35)}
+.price{position:absolute;z-index:2;right:12px;top:12px;background:var(--chili);color:#fff;font-weight:800;font-size:15px;padding:7px 14px;border-radius:999px;box-shadow:0 6px 16px rgba(217,67,47,.4)}
+.card .bd{padding:18px 18px 22px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-family:var(--head);font-size:24px;line-height:1.15;margin:0}
+.card p{margin:0;color:var(--muted);font-size:15px;flex:1}
+.tag{font-size:12.5px;font-weight:700;color:var(--green)}
+.go{margin-top:10px;font-weight:800;font-size:14.5px;color:var(--green)}
+@media(min-width:620px){.menu{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.menu{grid-template-columns:repeat(4,1fr)}}
+
+/* Kenapa */
+.why{display:grid;gap:14px;grid-template-columns:1fr}
+.why div{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px}
+.why b{display:block;font-family:var(--head);font-size:20px;margin:4px 0 2px}
+.why span{color:var(--muted);font-size:15px}
+.why i{font-style:normal;font-size:28px}
+@media(min-width:700px){.why{grid-template-columns:repeat(3,1fr)}}
+
+/* Langkah */
+.steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:1fr;max-width:640px;margin:0 auto;padding:0}
+.steps li{list-style:none;counter-increment:s;display:flex;gap:14px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px}
+.steps li::before{content:counter(s);flex:none;width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:15px}
+
+/* Info */
+.info{background:var(--deep);color:#fff;border-radius:26px;padding:26px 22px;display:grid;gap:18px;grid-template-columns:1fr;box-shadow:var(--shadow)}
+.info h4{margin:0 0 4px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.info p{margin:0;font-size:17px;font-weight:600}
+@media(min-width:760px){.info{grid-template-columns:repeat(2,1fr);padding:30px}}
+
+/* Bar melekat */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(251,245,230,0),var(--cream) 38%)}
+.dock .cta-row{flex-wrap:nowrap;max-width:520px;margin:0 auto}.dock .btn{flex:1;padding:13px 14px}
+
+/* Animasi */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><i>|</i><button type="button" data-l="ms" class="on">BM</button></div>
+
+<header class="hero">
+  <div class="wrap">
+    <img class="logo" src="/icon.svg" alt="ProCentralize" width="120" height="120">
+    <h1><span class="h1a" data-i="h1a">App Buatan Malaysia</span><span class="h1b" data-i="h1b">Pendidikan, Bisnes, Kreatif</span></h1>
+  </div>
+</header>
+
+<main>
+  <section id="app">
+    <div class="wrap">
+      <div class="eyebrow" data-i="menuEy">App Kami</div>
+      <h2 data-i="menuH">Pilih app anda</h2>
+      <div class="menu" id="menu"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow" data-i="whyEy">Kenapa Kami</div>
+      <h2 data-i="whyH">Mudah, laju, tempatan</h2>
+      <div class="why">
+        <div class="rv"><i>📱</i><b data-i="w1">Terus guna</b><span data-i="w1d">Buka di telefon, tablet atau laptop.</span></div>
+        <div class="rv"><i>🇲🇾</i><b data-i="w2">BM &amp; English</b><span data-i="w2d">Dibina untuk pengguna Malaysia.</span></div>
+        <div class="rv"><i>⚡</i><b data-i="w3">Terus masuk</b><span data-i="w3d">Tekan app, terus guna.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="eyebrow" data-i="howEy">Cara Mula</div>
+      <h2 data-i="howH">Tiga langkah mudah</h2>
+      <ol class="steps">
+        <li class="rv"><div><b data-i="s1">Pilih app</b><span data-i="s1d">Pilih app yang anda perlukan.</span></div></li>
+        <li class="rv"><div><b data-i="s2">Daftar</b><span data-i="s2d">Daftar terus dalam app.</span></div></li>
+        <li class="rv"><div><b data-i="s3">Mula guna</b><span data-i="s3d">Percuma atau langgan bulanan.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="info rv">
+        <div><h4 data-i="platH">Platform</h4><p data-i="platP">Telefon, tablet &amp; laptop</p></div>
+        <div><h4 data-i="langH">Bahasa</h4><p>BM | English</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hubungi">
+    <div class="wrap">
+      <div class="eyebrow" data-i="ordEy">Hubungi</div>
+      <h2 data-i="ordH">Jom cuba sekarang</h2>
+      <div class="cta-row">
+        <a class="btn btn-order" href="/" data-i="allBtn">Lihat Semua App</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="dock">
+  <div class="cta-row">
+    <a class="btn btn-order" href="#app" data-i="dockBtn">Pilih App</a>
+    <a class="btn btn-ghost" href="/" data-i="allBtn">Lihat Semua</a>
+  </div>
+</div>
+
+<script src="/apps.js"></script>
+<script>
+(function(){
+  var T={
+    ms:{
+      title:'ProCentralize — App Buatan Malaysia',
+      desc:'App pendidikan, bisnes dan kreatif buatan Malaysia. Cuba sekarang.',
+      h1a:'App Buatan Malaysia',h1b:'Pendidikan, Bisnes, Kreatif',
+      menuEy:'App Kami',menuH:'Pilih app anda',
+      open:'Buka App →',
+      whyEy:'Kenapa Kami',whyH:'Mudah, laju, tempatan',
+      w1:'Terus guna',w1d:'Buka di telefon, tablet atau laptop.',
+      w2:'BM & English',w2d:'Dibina untuk pengguna Malaysia.',
+      w3:'Terus masuk',w3d:'Tekan app, terus guna.',
+      howEy:'Cara Mula',howH:'Tiga langkah mudah',
+      s1:'Pilih app',s1d:'Pilih app yang anda perlukan.',
+      s2:'Daftar',s2d:'Daftar terus dalam app.',
+      s3:'Mula guna',s3d:'Percuma atau langgan bulanan.',
+      platH:'Platform',platP:'Telefon, tablet & laptop',langH:'Bahasa',
+      ordEy:'Hubungi',ordH:'Jom cuba sekarang',allBtn:'Lihat Semua',dockBtn:'Pilih App'
+    },
+    en:{
+      title:'ProCentralize — Apps Made in Malaysia',
+      desc:'Education, business and creative apps made in Malaysia. Try them now.',
+      h1a:'Apps Made in Malaysia',h1b:'Education, Business, Creative',
+      menuEy:'Our Apps',menuH:'Pick your app',
+      open:'Open App →',
+      whyEy:'Why Us',whyH:'Simple, fast, local',
+      w1:'Use right away',w1d:'Open on phone, tablet or laptop.',
+      w2:'BM & English',w2d:'Built for Malaysian users.',
+      w3:'Straight in',w3d:'Tap an app and go.',
+      howEy:'Get Started',howH:'Three easy steps',
+      s1:'Pick an app',s1d:'Choose the app you need.',
+      s2:'Sign up',s2d:'Sign up right in the app.',
+      s3:'Start using',s3d:'Free or monthly plan.',
+      platH:'Platform',platP:'Phone, tablet & laptop',langH:'Language',
+      ordEy:'Contact',ordH:'Try it now',allBtn:'See All',dockBtn:'Pick an App'
+    }
+  };
+
+  var lang='ms';
+  try{ var q=new URLSearchParams(location.search).get('lang'); var sv=localStorage.getItem('pc_iklan_lang'); lang=(q==='en'||q==='ms')?q:(sv==='en'||sv==='ms')?sv:'ms'; }catch(e){}
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+  function renderMenu(){
+    var d=T[lang];
+    document.getElementById('menu').innerHTML = PC.APPS.filter(function(a){return a.show!==false;}).map(function(a){
+      var price = PC.priceLabel(a, lang);
+      return '<a class="card rv in" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+
+        '<div class="ph" style="background:linear-gradient(135deg,'+a.c1+','+a.c2+')">'+
+          '<div class="phone"><b>'+esc(a.ini)+'</b><small>'+esc(a.name)+'</small></div>'+
+          (price?'<div class="price'+(a.plan==='free'?' free':'')+'">'+esc(price)+'</div>':'')+
+        '</div>'+
+        '<div class="bd"><span class="tag">'+esc(PC.CATS[a.cat][lang])+'</span><h3>'+esc(a.name)+'</h3><p>'+esc(a[lang])+'</p>'+
+        '<span class="go">'+d.open+'</span></div></a>';
+    }).join('');
+  }
+  function setMeta(sel,attr,v){ var m=document.querySelector(sel); if(m) m.setAttribute(attr,v); }
+  function apply(l){
+    lang=l; var d=T[l];
+    document.documentElement.lang=l;
+    document.querySelectorAll('[data-i]').forEach(function(el){ var v=d[el.getAttribute('data-i')]; if(v!=null) el.textContent=v; });
+    document.querySelectorAll('.lang button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-l')===l); });
+    document.title=d.title;
+    setMeta('meta[name="description"]','content',d.desc);
+    renderMenu();
+    try{ localStorage.setItem('pc_iklan_lang',l); }catch(e){}
+  }
+  document.querySelectorAll('.lang button').forEach(function(b){ b.addEventListener('click',function(){ apply(b.getAttribute('data-l')); }); });
+  apply(lang);
+  PC.load().then(function(){ renderMenu(); });
+
+  var els=document.querySelectorAll('.rv:not(.in)');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.12});
+    els.forEach(function(el){ io.observe(el); });
+  } else { els.forEach(function(el){ el.classList.add('in'); }); }
+})();
+</script>
+</body>
+</html>
