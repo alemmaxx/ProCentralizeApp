@@ -239,7 +239,7 @@ function renderEdit(i, isNew = false) {
       <div class="f ${a.type === "apk" ? "hide" : ""}" id="pcOpen"><label>Buka</label>
         <div class="seg" data-seg="inapp">
           <button data-v="1" class="${a.inapp !== false ? "on" : ""}">Dalam app</button>
-          <button data-v="" class="${a.inapp === false ? "on" : ""}">Chrome</button>
+          <button data-v="" class="${a.inapp === false ? "on" : ""}">Skrin penuh</button>
         </div></div>
       <div class="f ${a.type === "apk" ? "" : "hide"}" id="pcApk"><label>Pautan APK</label>
         <input class="in" type="url" id="apkUrl" value="${esc(a.apk)}" placeholder="https://procentralizeapp.web.app/apk/NamaApp">

@@ -94,6 +94,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px}
 .vbar .vi{flex:none;width:28px;height:28px;border-radius:8px;background-size:cover;background-position:center;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
 .vbody{position:relative;flex:1;background:#fff}
 .vbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#fff}
+.viewer:not(.show){pointer-events:none;visibility:hidden}
 .vbody iframe.on{display:block}
 .vload{position:absolute;left:0;top:0;height:3px;width:0;background:var(--gold);transition:width 1.2s ease;z-index:2}
 </style>
@@ -153,6 +154,7 @@ if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).c
 (function(){ var s=document.createElement("script"); s.src="apps.js?v="+Date.now(); s.onload=function(){ window.__pcStart && window.__pcStart(); }; document.head.appendChild(s); })();
 </script>
 <script>
+const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 window.__pcStart = function(){
 let lang = "ms";
 try{ lang = localStorage.getItem("pc_lang") || "ms"; }catch(e){}
@@ -168,7 +170,7 @@ function render(){
   $("#iosP").innerHTML = lang==="en" ? 'Tap the Share button ⬆️ in Safari, then choose <b style="display:inline;font-size:inherit">Add to Home Screen</b>.' : 'Tekan butang Kongsi ⬆️ di Safari, kemudian pilih <b style="display:inline;font-size:inherit">Tambah ke Skrin Utama</b>.';
   const html = PC.APPS.filter(a=>a.show!==false).map(a=>{
     const url = PC.link(a);
-    const attr = url ? `href="${esc(url)}"` + (a.type==="apk" ? ` data-apk="${esc(a.name)}"` : (a.inapp!==false ? ` data-open="${esc(a.id)}"` : ` target="_blank" rel="noopener"`)) : "";
+    const attr = url ? `href="${esc(url)}"` + (a.type==="apk" ? ` data-apk="${esc(a.name)}"` : (a.inapp!==false ? ` data-open="${esc(a.id)}"` : (STANDALONE ? "" : ` target="_blank" rel="noopener"`))) : "";
     const logo = a.img
       ? `<span class="logo pic"><img src="${esc(a.img)}" alt="${esc(a.name)}" fetchpriority="high" decoding="async"></span>`
       : `<span class="logo" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.ini)}</span>`;
@@ -216,22 +218,25 @@ function openApp(id, push){
   f.classList.add("on");
   $("#viewer").classList.add("show");
   document.body.style.overflow = "hidden";
-  if (push !== false) history.pushState({ pcApp: id }, "", "#" + id);
+  if (push !== false && !(history.state && history.state.pcApp)) history.pushState({ pcApp: id }, "", "#" + id);
 }
 function closeApp(){
+  if (!$("#viewer").classList.contains("show")) return;
   $("#viewer").classList.remove("show");
   document.body.style.overflow = "";
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.focus();
   current = null;
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
 }
 document.addEventListener("click", e=>{
   const c = e.target.closest("a[data-open]"); if(!c) return;
   e.preventDefault(); openApp(c.dataset.open);
 });
-$("#vBack").onclick = () => { if (history.state && history.state.pcApp) history.back(); else closeApp(); };
+$("#vBack").onclick = () => closeApp();
 $("#vReload").onclick = () => { const f = frames[current]; if (f) { f.src = f.dataset.src; } };
-window.addEventListener("popstate", e=>{
-  if (e.state && e.state.pcApp) openApp(e.state.pcApp, false); else closeApp();
-});
+/* Butang Back telefon: tutup app (bukan buka semula) */
+window.addEventListener("popstate", () => closeApp());
 
 $("#yr").textContent = new Date().getFullYear();
 render();
