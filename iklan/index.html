@@ -67,6 +67,9 @@ h2{font-family:var(--head);font-weight:800;font-size:clamp(28px,6.4vw,42px);line
 .menu{display:grid;gap:22px;grid-template-columns:1fr}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;text-decoration:none}
 .card .ph{position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.card .ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card.na{opacity:.6;pointer-events:none}
+.note{font-size:13px;font-weight:700;color:var(--chili)}
 .card .ph::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 30% 10%,rgba(255,255,255,.28),transparent 60%)}
 .phone{position:relative;z-index:1;height:80%;aspect-ratio:9/16;border-radius:22px;background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.55);box-shadow:0 18px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;transform:rotate(-6deg)}
 .phone b{font:800 clamp(26px,7vw,34px) var(--body);letter-spacing:-.03em}
@@ -118,7 +121,7 @@ h2{font-family:var(--head);font-weight:800;font-size:clamp(28px,6.4vw,42px);line
 
 <header class="hero">
   <div class="wrap">
-    <img class="logo" src="/icon.svg" alt="ProCentralize" width="120" height="120">
+    <img class="logo" id="adminLogo" src="/icon.svg" alt="ProCentralize" width="120" height="120" style="cursor:pointer">
     <h1><span class="h1a" data-i="h1a">App Buatan Malaysia</span><span class="h1b" data-i="h1b">Pendidikan, Bisnes, Kreatif</span></h1>
   </div>
 </header>
@@ -192,7 +195,7 @@ h2{font-family:var(--head);font-weight:800;font-size:clamp(28px,6.4vw,42px);line
       desc:'App pendidikan, bisnes dan kreatif buatan Malaysia. Cuba sekarang.',
       h1a:'App Buatan Malaysia',h1b:'Pendidikan, Bisnes, Kreatif',
       menuEy:'App Kami',menuH:'Pilih app anda',
-      open:'Buka App →',
+      open:'Buka App →',apk:'Muat turun APK ↓',
       whyEy:'Kenapa Kami',whyH:'Mudah, laju, tempatan',
       w1:'Terus guna',w1d:'Buka di telefon, tablet atau laptop.',
       w2:'BM & English',w2d:'Dibina untuk pengguna Malaysia.',
@@ -209,7 +212,7 @@ h2{font-family:var(--head);font-weight:800;font-size:clamp(28px,6.4vw,42px);line
       desc:'Education, business and creative apps made in Malaysia. Try them now.',
       h1a:'Apps Made in Malaysia',h1b:'Education, Business, Creative',
       menuEy:'Our Apps',menuH:'Pick your app',
-      open:'Open App →',
+      open:'Open App →',apk:'Download APK ↓',
       whyEy:'Why Us',whyH:'Simple, fast, local',
       w1:'Use right away',w1d:'Open on phone, tablet or laptop.',
       w2:'BM & English',w2d:'Built for Malaysian users.',
@@ -230,14 +233,18 @@ h2{font-family:var(--head);font-weight:800;font-size:clamp(28px,6.4vw,42px);line
   function renderMenu(){
     var d=T[lang];
     document.getElementById('menu').innerHTML = PC.APPS.filter(function(a){return a.show!==false;}).map(function(a){
-      var price = PC.priceLabel(a, lang);
-      return '<a class="card rv in" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+
+      var price = PC.priceLabel(a, lang), url = PC.link(a);
+      var attr = url ? ('href="'+esc(url)+'"' + (a.type==='apk' ? ' download' : ' target="_blank" rel="noopener"')) : '';
+      var cat = (PC.CATS[a.cat]||PC.CATS.biz)[lang];
+      return '<a class="card rv in'+(url?'':' na')+'" '+attr+'>'+
         '<div class="ph" style="background:linear-gradient(135deg,'+a.c1+','+a.c2+')">'+
-          '<div class="phone"><b>'+esc(a.ini)+'</b><small>'+esc(a.name)+'</small></div>'+
+          (a.img ? '<img src="'+esc(a.img)+'" alt="'+esc(a.name)+'" loading="lazy">'
+                 : '<div class="phone"><b>'+esc(a.ini)+'</b><small>'+esc(a.name)+'</small></div>')+
           (price?'<div class="price'+(a.plan==='free'?' free':'')+'">'+esc(price)+'</div>':'')+
         '</div>'+
-        '<div class="bd"><span class="tag">'+esc(PC.CATS[a.cat][lang])+'</span><h3>'+esc(a.name)+'</h3><p>'+esc(a[lang])+'</p>'+
-        '<span class="go">'+d.open+'</span></div></a>';
+        '<div class="bd"><span class="tag">'+esc(cat)+'</span><h3>'+esc(a.name)+'</h3><p>'+esc(a[lang]||a.ms)+'</p>'+
+        (a.note?'<span class="note">'+esc(a.note)+'</span>':'')+
+        '<span class="go">'+(a.type==='apk'?d.apk:d.open)+'</span></div></a>';
     }).join('');
   }
   function setMeta(sel,attr,v){ var m=document.querySelector(sel); if(m) m.setAttribute(attr,v); }
@@ -254,6 +261,7 @@ h2{font-family:var(--head);font-weight:800;font-size:clamp(28px,6.4vw,42px);line
   document.querySelectorAll('.lang button').forEach(function(b){ b.addEventListener('click',function(){ apply(b.getAttribute('data-l')); }); });
   apply(lang);
   PC.load().then(function(){ renderMenu(); });
+  document.getElementById('adminLogo').addEventListener('click', function(){ PC.openAdmin(renderMenu); });
 
   var els=document.querySelectorAll('.rv:not(.in)');
   if('IntersectionObserver' in window){

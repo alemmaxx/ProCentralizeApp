@@ -1,10 +1,30 @@
-// Tambah blok ini ke dalam Firestore Rules projek kukusanmy
-// (Firebase Console > Firestore Database > (default) > Rules),
-// DI DALAM:  match /databases/{database}/documents { ... }
-// Jangan buang rules KUKUSAN yang sedia ada. Simpan juga dalam Master-Firestore-Rules.txt.
+LANGKAH SEKALI SAHAJA (projek Firebase: kukusanmy)
+==================================================
+
+1) AKAUN ADMIN — Authentication > Users > Add user
+   E-mel       : admin@procentralizeapp.web.app
+   Kata laluan : (kata laluan admin anda, minimum 6 aksara)
+   Pop-up admin hanya minta kata laluan; e-mel ini diisi automatik.
+
+2) FIRESTORE RULES — Firestore Database > (default) > Rules
+   Tambah blok ini DI DALAM  match /databases/{database}/documents { ... }
+   Jangan buang rules KUKUSAN yang sedia ada.
 
     match /procentralize/{docId} {
       allow read: if true;
       allow write: if request.auth != null
-                   && request.auth.token.email in ['kukusanlegacy@gmail.com'];
+                   && request.auth.token.email == 'admin@procentralizeapp.web.app';
     }
+
+3) STORAGE RULES — Storage > Rules
+   Tambah blok ini DI DALAM  match /b/{bucket}/o { ... }
+   Jangan buang rules sedia ada.
+
+    match /procentralize/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.token.email == 'admin@procentralizeapp.web.app'
+                   && request.resource.size < 300 * 1024 * 1024;
+    }
+
+   Jika Storage belum diaktifkan: Storage > Get started.

@@ -158,13 +158,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .price.free{background:rgba(47,168,106,.18);color:#6fe0a3}
 .slide .price{position:relative;align-self:flex-start;margin-bottom:8px}
 a.card{color:inherit}
+.ico.pic,.big.pic{background-size:cover;background-position:center}
+.note{font-size:12px;color:var(--dim);font-weight:600}
+.card.na{opacity:.6;pointer-events:none}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/"><img src="icon.svg" alt=""><span>Pro<b>Centralize</b></span></a>
+    <a class="brand" href="/"><img src="icon.svg" alt="" id="adminLogo" style="cursor:pointer"><span>Pro<b>Centralize</b></span></a>
     <div class="sp"></div>
     <button class="btn-install" id="installBtn" data-t="install">Pasang App</button>
     <div class="lang"><button data-l="ms" class="on">BM</button><button data-l="en">EN</button></div>
@@ -218,7 +221,7 @@ const T = {
       lead:"Pendidikan, bisnes dan kreatif. Tekan, terus guna.",
       cta1:"Lihat Semua App", stApps:"App", stCat:"Kategori", stLang:"Bahasa",
       search:"Cari app…", all:"Semua", allApps:"Semua App", count:n=>n+" app", empty:"Tiada app dijumpai.",
-      open:"Buka →", install:"Pasang App",
+      open:"Buka →", apk:"Muat turun APK ↓", install:"Pasang App",
       w1t:"Terus buka", w1p:"Tekan app, terus masuk.",
       w2t:"BM & English", w2p:"Dibina untuk pengguna Malaysia.",
       w3t:"Semua peranti", w3p:"Telefon, tablet & laptop."},
@@ -226,7 +229,7 @@ const T = {
       lead:"Education, business and creative. Tap and go.",
       cta1:"Browse All Apps", stApps:"Apps", stCat:"Categories", stLang:"Languages",
       search:"Search apps…", all:"All", allApps:"All Apps", count:n=>n+(n===1?" app":" apps"), empty:"No apps found.",
-      open:"Open →", install:"Install App",
+      open:"Open →", apk:"Download APK ↓", install:"Install App",
       w1t:"Opens instantly", w1p:"Tap an app, you're in.",
       w2t:"BM & English", w2p:"Built for Malaysian users.",
       w3t:"Any device", w3p:"Phone, tablet & laptop."}
@@ -237,7 +240,9 @@ try{ lang = localStorage.getItem("pc_lang") || "ms"; }catch(e){}
 const $ = s => document.querySelector(s);
 const t = k => T[lang][k];
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ico = (a,cls="ico") => `<span class="${cls}" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.ini)}</span>`;
+const ico = (a,cls="ico") => a.img ? `<span class="${cls} pic" style="background-image:url('${esc(a.img)}')"></span>` : `<span class="${cls}" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.ini)}</span>`;
+const lnk = a => { const u = PC.link(a); return u ? `href="${esc(u)}"${a.type==="apk"?" download":" target=\"_blank\" rel=\"noopener\""}` : ""; };
+const openTxt = a => a.type==="apk" ? t("apk") : t("open");
 const apps = () => PC.APPS.filter(a=>a.show!==false);
 const priceTag = a => { const p = PC.priceLabel(a,lang); return p ? `<span class="price ${a.plan==="free"?"free":""}">${esc(p)}</span>` : ""; };
 
@@ -260,14 +265,14 @@ function renderChips(){
 }
 function renderGrid(){
   const q=query.trim().toLowerCase();
-  const list=apps().filter(a=>(cat==="all"||a.cat===cat)&&(!q||(a.name+" "+a.ms+" "+a.en+" "+PC.CATS[a.cat].ms+" "+PC.CATS[a.cat].en).toLowerCase().includes(q)));
+  const list=apps().filter(a=>(cat==="all"||a.cat===cat)&&(!q||(a.name+" "+a.ms+" "+a.en).toLowerCase().includes(q)));
   $("#secTitle").textContent = cat==="all"?t("allApps"):PC.CATS[cat][lang];
   $("#count").textContent = t("count")(list.length);
   $("#grid").innerHTML = list.length ? list.map(a=>`
-    <a class="card" href="${esc(a.url)}" target="_blank" rel="noopener">
-      <div class="row">${ico(a)}<div><h3>${esc(a.name)}</h3><div class="cat">${PC.CATS[a.cat][lang]}</div></div></div>
-      <p>${esc(a[lang])}</p>
-      <div class="foot">${priceTag(a)||"<span></span>"}<span class="open">${t("open")}</span></div>
+    <a class="card ${PC.link(a)?"":"na"}" ${lnk(a)}>
+      <div class="row">${ico(a)}<div><h3>${esc(a.name)}</h3><div class="cat">${(PC.CATS[a.cat]||PC.CATS.biz)[lang]}</div></div></div>
+      <p>${esc(a[lang]||a.ms)}</p>
+      <div class="foot"><span>${priceTag(a)}${a.note?` <span class="note">${esc(a.note)}</span>`:""}</span><span class="open">${openTxt(a)}</span></div>
     </a>`).join("") : `<div class="empty">${t("empty")}</div>`;
 }
 let slideIdx=0, slideTimer;
@@ -280,8 +285,8 @@ function renderFeat(){
     s.className="slide"+(i===slideIdx?" on":"");
     s.innerHTML=`<div class="glow" style="background:radial-gradient(120% 90% at 100% 0%,${a.c2}55,transparent 55%),linear-gradient(180deg,transparent 20%,rgba(8,14,11,.92) 85%),linear-gradient(135deg,${a.c1}66,#0f1d17)"></div>
       ${ico(a,"big")}${priceTag(a)}
-      <span class="tag">${PC.CATS[a.cat][lang]}</span><h3>${esc(a.name)}</h3><p>${esc(a[lang])}</p>
-      <a class="b-gold go" href="${esc(a.url)}" target="_blank" rel="noopener">${t("open")}</a>`;
+      <span class="tag">${(PC.CATS[a.cat]||PC.CATS.biz)[lang]}</span><h3>${esc(a.name)}</h3><p>${esc(a[lang]||a.ms)}</p>
+      <a class="b-gold go" ${lnk(a)}>${openTxt(a)}</a>`;
     box.appendChild(s);
   });
   $("#dots").innerHTML=f.map((_,i)=>`<button class="${i===slideIdx?"on":""}" data-s="${i}" aria-label="Slide ${i+1}"></button>`).join("");
@@ -313,6 +318,7 @@ if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.se
 $("#yr").textContent=new Date().getFullYear();
 renderAll();
 PC.load().then(renderAll);
+$("#adminLogo").addEventListener("click", e=>{ e.preventDefault(); PC.openAdmin(renderAll); });
 </script>
 </body>
 </html>
