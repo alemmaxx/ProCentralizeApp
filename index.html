@@ -2,6 +2,9 @@
 <html lang="ms">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ProCentralize</title>
 <meta name="description" content="ProMultiCam, ProKuiz+, ProKuiz School, ProSewa, ProAttendance dan ProScreenRecord.">
@@ -75,8 +78,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px}
 
 <footer><div class="wrap"><span>© <span id="yr"></span> ProCentralize</span><a href="iklan/">Iklan</a></div></footer>
 
-<script src="apps.js"></script>
 <script>
+/* Buang service worker & cache lama */
+if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(()=>{});
+if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(()=>{});
+</script>
+<script>
+/* Sentiasa muat apps.js terbaru (tiada cache) */
+(function(){ var s=document.createElement("script"); s.src="apps.js?v="+Date.now(); s.onload=function(){ window.__pcStart && window.__pcStart(); }; document.head.appendChild(s); })();
+</script>
+<script>
+window.__pcStart = function(){
 let lang = "ms";
 try{ lang = localStorage.getItem("pc_lang") || "ms"; }catch(e){}
 const $ = s => document.querySelector(s);
@@ -102,10 +114,10 @@ function render(){
 
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{ lang=b.dataset.l; try{localStorage.setItem("pc_lang",lang)}catch(_){}; render(); });
 $("#adminLogo").addEventListener("click", e=>{ e.preventDefault(); PC.openAdmin(render); });
-if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 $("#yr").textContent = new Date().getFullYear();
 render();
 PC.load().then(render);
+};
 </script>
 </body>
 </html>

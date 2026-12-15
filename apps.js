@@ -101,7 +101,7 @@
 
   /* Buka pop-up admin (dimuat hanya bila logo ditekan) */
   async function openAdmin(onSaved) {
-    var m = await import(BASE + "admin.js");
+    var m = await import(BASE + "admin.js?v=" + Date.now());
     m.open(onSaved);
   }
 

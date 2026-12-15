@@ -2,6 +2,9 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ProCentralize — App Buatan Malaysia</title>
 <meta name="description" content="App pendidikan, bisnes dan kreatif buatan Malaysia. Cuba sekarang.">
@@ -186,9 +189,17 @@ h2{font-family:var(--head);font-weight:800;font-size:clamp(28px,6.4vw,42px);line
   </div>
 </div>
 
-<script src="../apps.js"></script>
 <script>
-(function(){
+/* Buang service worker & cache lama */
+if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(()=>{});
+if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(()=>{});
+</script>
+<script>
+/* Sentiasa muat apps.js terbaru (tiada cache) */
+(function(){ var s=document.createElement("script"); s.src="../apps.js?v="+Date.now(); s.onload=function(){ window.__pcStart && window.__pcStart(); }; document.head.appendChild(s); })();
+</script>
+<script>
+window.__pcStart = (function(){
   var T={
     ms:{
       title:'ProCentralize — App Buatan Malaysia',
@@ -268,7 +279,7 @@ h2{font-family:var(--head);font-weight:800;font-size:clamp(28px,6.4vw,42px);line
     var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.12});
     els.forEach(function(el){ io.observe(el); });
   } else { els.forEach(function(el){ el.classList.add('in'); }); }
-})();
+});
 </script>
 </body>
 </html>

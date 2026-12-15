@@ -1,9 +1,10 @@
-const CACHE = "procentralize-v5";
-const FILES = ["./", "index.html", "manifest.json", "icon.svg"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x))))); self.clients.claim(); });
-// Network first: sentiasa ambil versi terbaru, guna cache bila offline
-self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request).then(r => r || caches.match(new URL("index.html", self.registration.scope).href))));
+/* Service worker lama dimatikan: padam semua cache dan nyahdaftar diri.
+   Fail ini dikekalkan supaya pelayar yang pernah pasang versi lama dibersihkan. */
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", e => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) await caches.delete(k);
+    await self.registration.unregister();
+    for (const c of await self.clients.matchAll({ type: "window" })) c.navigate(c.url);
+  })());
 });

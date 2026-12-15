@@ -12,34 +12,16 @@
     ],
     "headers": [
       {
-        "source": "sw.js",
+        "source": "**/*.@(html|js|json|svg)",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "no-cache"
+            "value": "no-cache, no-store, must-revalidate"
           }
         ]
       },
       {
-        "source": "index.html",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "apps.js",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "admin.js",
+        "source": "**",
         "headers": [
           {
             "key": "Cache-Control",
