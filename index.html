@@ -11,7 +11,9 @@
 <meta name="theme-color" content="#0b1410">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ProCentralize">
 <meta property="og:title" content="ProCentralize">
 <meta property="og:description" content="Semua app dalam satu tempat.">
 <meta property="og:type" content="website">
@@ -33,6 +35,17 @@ header .wrap{display:flex;align-items:center;gap:12px;height:64px}
 .brand img{width:34px;height:34px;border-radius:10px;cursor:pointer}
 .brand b{color:var(--gold)}
 .sp{flex:1}
+.install{display:none;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:800;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405}
+.install.show{display:inline-flex}
+.install{white-space:nowrap;flex:none}
+.lang{flex:none}
+@media(max-width:430px){.brand span{display:none}}
+.install svg{width:15px;height:15px}
+.ios{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+.ios.show{display:flex}
+.ios div{background:#0f1d17;border:1px solid rgba(212,175,55,.2);border-radius:20px 20px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom));width:100%;max-width:460px;font-size:15px;line-height:1.6}
+.ios b{display:block;font-size:17px;margin-bottom:8px}
+.ios button{margin-top:14px;width:100%;padding:11px;border-radius:12px;background:var(--gold);color:#1a1405;font-weight:800}
 .lang{display:flex;border:1px solid rgba(212,175,55,.2);border-radius:999px;overflow:hidden;font-size:12px;font-weight:700}
 .lang button{padding:7px 12px;color:var(--muted)}
 .lang button.on{background:var(--gold);color:#1a1405}
@@ -73,16 +86,37 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px}
 <header><div class="wrap">
   <a class="brand" href="./"><img src="icon.svg" alt="" id="adminLogo"><span>Pro<b>Centralize</b></span></a>
   <div class="sp"></div>
+  <button class="install" id="installBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="installTxt">Pasang App</span></button>
   <div class="lang"><button data-l="ms" class="on">BM</button><button data-l="en">EN</button></div>
 </div></header>
+
+<div class="ios" id="iosHelp"><div><b id="iosT">Pasang di iPhone</b><span id="iosP">Tekan butang Kongsi ⬆️ di Safari, kemudian pilih <b style="display:inline;font-size:inherit">Tambah ke Skrin Utama</b>.</span><button id="iosOk">OK</button></div></div>
 
 <main class="wrap"><div class="grid" id="grid"></div></main>
 
 <footer><div class="wrap"><span>© <span id="yr"></span> ProCentralize</span><a href="iklan/">Iklan</a></div></footer>
 
 <script>
+/* ===== Pasang App ===== */
+(function(){
+  var deferred = null, btn = document.getElementById("installBtn");
+  var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("app-sw.js").catch(function(){});
+  if (standalone) return;
+  if (ios) btn.classList.add("show");
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; btn.classList.add("show"); });
+  window.addEventListener("appinstalled", function(){ deferred = null; btn.classList.remove("show"); });
+  btn.addEventListener("click", async function(){
+    if (deferred) { deferred.prompt(); var r = await deferred.userChoice; if (r.outcome === "accepted") btn.classList.remove("show"); deferred = null; }
+    else if (ios) document.getElementById("iosHelp").classList.add("show");
+  });
+  document.getElementById("iosOk").onclick = function(){ document.getElementById("iosHelp").classList.remove("show"); };
+})();
+</script>
+<script>
 /* Buang service worker & cache lama */
-if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(()=>{});
+if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { const u = (r.active || r.installing || r.waiting || {}).scriptURL || ""; if (!u.includes("app-sw.js")) r.unregister(); })).catch(()=>{});
 if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(()=>{});
 </script>
 <script>
@@ -99,6 +133,9 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function render(){
   document.documentElement.lang = lang;
   document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on", b.dataset.l===lang));
+  $("#installTxt").textContent = lang==="en" ? "Install App" : "Pasang App";
+  $("#iosT").textContent = lang==="en" ? "Install on iPhone" : "Pasang di iPhone";
+  $("#iosP").innerHTML = lang==="en" ? 'Tap the Share button ⬆️ in Safari, then choose <b style="display:inline;font-size:inherit">Add to Home Screen</b>.' : 'Tekan butang Kongsi ⬆️ di Safari, kemudian pilih <b style="display:inline;font-size:inherit">Tambah ke Skrin Utama</b>.';
   $("#grid").innerHTML = PC.APPS.filter(a=>a.show!==false).map(a=>{
     const url = PC.link(a);
     const attr = url ? `href="${esc(url)}"` + (a.type==="apk" ? " download" : ` target="_blank" rel="noopener"`) : "";
