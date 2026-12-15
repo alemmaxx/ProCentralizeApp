@@ -159,23 +159,19 @@
     });
   }
 
-  /* Pautan /apk/NamaApp → cari fail .apk dalam Release terbaru GitHub (nama fail boleh ada versi) */
-  var OWNER = "alemmaxx", apkCache = {};
+  /* Versi APK terkini dibaca dari apk-map.json (dikemas kini oleh GitHub Actions).
+     Butang muat turun kekal guna pautan domain sendiri: /apk/NamaApp */
+  var apkMap = null;
   function resolveApk(url) {
     var m = String(url).match(/\/apk\/([\w.-]+)\/?$/);
     if (!m) return Promise.resolve(null);
     var app = m[1];
-    if (apkCache[app]) return apkCache[app];
-    apkCache[app] = fetch("https://api.github.com/repos/" + OWNER + "/" + app + "/releases/latest", { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j || !j.assets) return null;
-        var apks = j.assets.filter(function (a) { return /\.apk$/i.test(a.name); });
-        var best = apks.find(function (a) { return /v?\d+\.\d+/.test(a.name); }) || apks[0];
-        return best ? { url: best.browser_download_url, tag: j.tag_name || "" } : null;
-      })
-      .catch(function () { return null; });
-    return apkCache[app];
+    if (!apkMap) apkMap = fetch(BASE + "apk-map.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    return apkMap.then(function (map) {
+      var k = Object.keys(map).find(function (n) { return n.toLowerCase() === app.toLowerCase(); });
+      return k ? { url: url, tag: map[k].tag } : null;
+    });
   }
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[data-apk]");

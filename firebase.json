@@ -8,7 +8,8 @@
       "**/.*",
       "README.md",
       "deploy.bat",
-      "FIRESTORE-RULES.txt"
+      "FIRESTORE-RULES.txt",
+      "scripts/**"
     ],
     "headers": [
       {
