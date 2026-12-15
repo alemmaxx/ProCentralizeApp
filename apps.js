@@ -111,9 +111,57 @@
     m.open(onSaved);
   }
 
+
+  /* ===== Panduan pasang APK (pop-up) ===== */
+  var G = {
+    ms: { t: "Cara pasang", note: "Untuk telefon Android sahaja.", dl: "Muat turun APK", close: "Tutup",
+      s: ["Tekan <b>Download anyway</b>", "Buka fail, tekan <b>Install</b>", "Jika keluar Play Protect, tekan <b>More details</b>",
+          "Tekan <b>Install without scanning</b>", "Siap! Tekan <b>Open</b>"] },
+    en: { t: "How to install", note: "For Android phones only.", dl: "Download APK", close: "Close",
+      s: ["Tap <b>Download anyway</b>", "Open the file, tap <b>Install</b>", "If Play Protect appears, tap <b>More details</b>",
+          "Tap <b>Install without scanning</b>", "Done! Tap <b>Open</b>"] }
+  };
+  function apkGuide(url, name) {
+    var L = (document.documentElement.lang === "en") ? "en" : "ms", g = G[L];
+    var box = document.getElementById("pcApkG");
+    if (!box) {
+      var css = document.createElement("style");
+      css.textContent =
+        "#pcApkG{position:fixed;inset:0;z-index:900;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.7);font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#eef4f0}" +
+        "#pcApkG.show{display:flex}#pcApkG *{box-sizing:border-box}" +
+        "#pcApkG .bx{width:min(460px,100%);max-height:92vh;display:flex;flex-direction:column;background:#0f1d17;border:1px solid rgba(212,175,55,.2);border-radius:22px 22px 0 0;overflow:hidden}" +
+        "#pcApkG .hd{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.07)}" +
+        "#pcApkG .hd b{flex:1;font-size:17px}#pcApkG .x{width:34px;height:34px;border:0;border-radius:50%;background:#13241c;color:#9db3a7;font-size:16px;cursor:pointer}" +
+        "#pcApkG .bd{overflow:auto;padding:14px 18px 6px}#pcApkG .nt{font-size:13px;color:#9db3a7;margin:0 0 14px}" +
+        "#pcApkG .st{margin-bottom:18px}#pcApkG .st p{display:flex;gap:10px;align-items:center;margin:0 0 8px;font-size:15px}" +
+        "#pcApkG .st i{flex:none;width:26px;height:26px;border-radius:50%;background:#d4af37;color:#1a1405;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}" +
+        "#pcApkG .st img{display:block;width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.08)}" +
+        "#pcApkG .ft{padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.07)}" +
+        "#pcApkG .dl{display:block;text-align:center;padding:14px;border-radius:14px;font-weight:800;font-size:16px;text-decoration:none;background:linear-gradient(180deg,#f1d27a,#d4af37);color:#1a1405}" +
+        "@media(min-width:600px){#pcApkG{align-items:center}#pcApkG .bx{border-radius:22px}}";
+      document.head.appendChild(css);
+      box = document.createElement("div"); box.id = "pcApkG";
+      document.body.appendChild(box);
+      box.addEventListener("click", function (e) { if (e.target === box || e.target.closest("[data-x]")) { box.classList.remove("show"); document.body.style.overflow = ""; } });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") { box.classList.remove("show"); document.body.style.overflow = ""; } });
+    }
+    var esc = function (s) { return String(s || "").replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+    box.innerHTML =
+      '<div class="bx"><div class="hd"><b>' + g.t + " " + esc(name) + '</b><button class="x" data-x aria-label="' + g.close + '">✕</button></div>' +
+      '<div class="bd"><p class="nt">' + g.note + "</p>" +
+      g.s.map(function (t, i) { return '<div class="st"><p><i>' + (i + 1) + "</i><span>" + t + '</span></p><img src="' + BASE + "img/apk-" + (i + 1) + '.jpg" alt="" loading="lazy"></div>'; }).join("") +
+      '</div><div class="ft"><a class="dl" href="' + esc(url) + '" download>⬇ ' + g.dl + "</a></div></div>";
+    box.classList.add("show"); document.body.style.overflow = "hidden";
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-apk]");
+    if (!a || !a.getAttribute("href")) return;
+    e.preventDefault(); apkGuide(a.href, a.getAttribute("data-apk"));
+  });
+
   setList(null);
   cached();
   window.PC = { FIREBASE: FIREBASE, DOC_PATH: DOC_PATH, ADMIN_EMAIL: ADMIN_EMAIL, CATS: CATS, COLORS: COLORS,
     DEFAULTS: DEFAULTS, APPS: APPS, load: load, setList: setList, priceLabel: priceLabel, link: link,
-    initials: initials, openAdmin: openAdmin, remember: remember };
+    initials: initials, openAdmin: openAdmin, remember: remember, apkGuide: apkGuide };
 })();

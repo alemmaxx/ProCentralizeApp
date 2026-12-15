@@ -143,7 +143,7 @@ function render(){
   $("#iosP").innerHTML = lang==="en" ? 'Tap the Share button ⬆️ in Safari, then choose <b style="display:inline;font-size:inherit">Add to Home Screen</b>.' : 'Tekan butang Kongsi ⬆️ di Safari, kemudian pilih <b style="display:inline;font-size:inherit">Tambah ke Skrin Utama</b>.';
   const html = PC.APPS.filter(a=>a.show!==false).map(a=>{
     const url = PC.link(a);
-    const attr = url ? `href="${esc(url)}"` + (a.type==="apk" ? " download" : ` target="_blank" rel="noopener"`) : "";
+    const attr = url ? `href="${esc(url)}"` + (a.type==="apk" ? ` data-apk="${esc(a.name)}"` : ` target="_blank" rel="noopener"`) : "";
     const logo = a.img
       ? `<span class="logo pic"><img src="${esc(a.img)}" alt="${esc(a.name)}" fetchpriority="high" decoding="async"></span>`
       : `<span class="logo" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.ini)}</span>`;

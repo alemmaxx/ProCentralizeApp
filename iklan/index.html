@@ -246,7 +246,7 @@ window.__pcStart = (function(){
     var d=T[lang];
     document.getElementById('menu').innerHTML = PC.APPS.filter(function(a){return a.show!==false;}).map(function(a){
       var price = PC.priceLabel(a, lang), url = PC.link(a);
-      var attr = url ? ('href="'+esc(url)+'"' + (a.type==='apk' ? ' download' : ' target="_blank" rel="noopener"')) : '';
+      var attr = url ? ('href="'+esc(url)+'"' + (a.type==='apk' ? ' data-apk="'+esc(a.name)+'"' : ' target="_blank" rel="noopener"')) : '';
       var cat = (PC.CATS[a.cat]||PC.CATS.biz)[lang];
       return '<a class="card rv in'+(url?'':' na')+'" '+attr+'>'+
         '<div class="ph" style="background:linear-gradient(135deg,'+a.c1+','+a.c2+')">'+
