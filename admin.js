@@ -21,6 +21,22 @@ const ref = F.doc(db, ...PC.DOC_PATH.split("/"));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mb = n => n ? (n / 1048576).toFixed(1) + " MB" : "";
 let root, list = [], editIdx = -1, dirty = false, onSavedCb = null, busy = 0;
+/* Fail di Storage dinamakan unik (ada masa), jadi selamat disimpan lama dalam cache pelayar */
+const LONG = "public, max-age=31536000, immutable";
+
+/* Betulkan fail lama yang tiada cache (sekali sahaja, senyap) */
+async function fixOldCache(items) {
+  const urls = [];
+  items.forEach(a => { if (a.img) urls.push(a.img); if (a.apk) urls.push(a.apk); });
+  for (const u of urls) {
+    if (!/firebasestorage\.googleapis\.com/.test(u)) continue;
+    try {
+      const r = S.ref(st, u);
+      const m = await S.getMetadata(r);
+      if (m.cacheControl !== LONG) await S.updateMetadata(r, { cacheControl: LONG });
+    } catch (e) { /* abaikan */ }
+  }
+}
 
 /* ---------- CSS + kerangka ---------- */
 function mount() {
@@ -133,6 +149,7 @@ async function showPanel() {
   list = PC.APPS.map(a => ({ ...a }));
   dirty = false;
   renderList();
+  fixOldCache(list);
 }
 
 function thumb(a, cls = "th") {
@@ -252,8 +269,9 @@ function renderEdit(i, isNew = false) {
   q("#fImg").onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     try {
-      const blob = await shrink(f, 900);
-      a.img = await upload(`procentralize/img/${a.id}-${Date.now()}.jpg`, blob, { contentType: "image/jpeg" }, "#barImg");
+      const blob = await shrink(f, 512);
+      const ext = blob.type === "image/webp" ? "webp" : "jpg";
+      a.img = await upload(`procentralize/img/${a.id}-${Date.now()}.${ext}`, blob, { contentType: blob.type, cacheControl: LONG }, "#barImg");
       dirty = true; renderEdit(i, isNew);
     } catch (er) { say("Gagal muat naik gambar: " + (er.code || er.message), "bad"); }
   };
@@ -264,7 +282,7 @@ function renderEdit(i, isNew = false) {
     try {
       q("#apkName").textContent = "Memuat naik " + f.name + "…";
       a.apk = await upload(`procentralize/apk/${a.id}-${Date.now()}.apk`, f,
-        { contentType: "application/vnd.android.package-archive", contentDisposition: `attachment; filename="${fname}"` }, "#barApk");
+        { contentType: "application/vnd.android.package-archive", contentDisposition: `attachment; filename="${fname}"`, cacheControl: LONG }, "#barApk");
       a.apkName = f.name; a.apkSize = f.size; dirty = true;
       renderEdit(i, isNew); say("APK dimuat naik ✓", "ok");
     } catch (er) { q("#apkName").textContent = "Gagal"; say("Gagal muat naik APK: " + (er.code || er.message), "bad"); }
@@ -309,7 +327,10 @@ function shrink(file, max) {
       const c = document.createElement("canvas");
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob(b => b ? res(b) : rej(new Error("gambar")), "image/jpeg", 0.85);
+      c.toBlob(b => {
+        if (b && b.type === "image/webp") return res(b);
+        c.toBlob(j => j ? res(j) : rej(new Error("gambar")), "image/jpeg", 0.85);
+      }, "image/webp", 0.85);
       URL.revokeObjectURL(img.src);
     };
     img.onerror = () => rej(new Error("Fail gambar tidak sah"));
@@ -329,7 +350,7 @@ async function save() {
   }));
   try {
     await F.setDoc(ref, { list: clean, updatedAt: F.serverTimestamp() });
-    dirty = false; PC.setList(clean); list = PC.APPS.map(a => ({ ...a }));
+    dirty = false; PC.setList(clean); PC.remember(clean); list = PC.APPS.map(a => ({ ...a }));
     renderList("Disimpan ✓", "ok");
     if (onSavedCb) onSavedCb();
   } catch (e) {

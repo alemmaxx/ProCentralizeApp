@@ -1,5 +1,6 @@
 /* Service worker untuk "Pasang App" sahaja.
-   TIDAK simpan cache: setiap permintaan terus ke internet, jadi data sentiasa terbaru. */
+   Hanya halaman (HTML) diambil terus dari internet supaya sentiasa terbaru.
+   Gambar, font dan fail lain diurus biasa oleh pelayar (boleh guna cache = laju). */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => {
   e.waitUntil((async () => {
@@ -8,6 +9,6 @@ self.addEventListener("activate", e => {
   })());
 });
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  e.respondWith(fetch(e.request, { cache: "no-store" }).catch(() => fetch(e.request)));
+  if (e.request.mode !== "navigate") return;
+  e.respondWith(fetch(e.request, { cache: "no-cache" }).catch(() => fetch(e.request)));
 });

@@ -17,6 +17,8 @@
 <meta property="og:title" content="ProCentralize">
 <meta property="og:description" content="Semua app dalam satu tempat.">
 <meta property="og:type" content="website">
+<link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -39,7 +41,7 @@ header .wrap{display:flex;align-items:center;gap:12px;height:64px}
 .install.show{display:inline-flex}
 .install{white-space:nowrap;flex:none}
 .lang{flex:none}
-@media(max-width:430px){.brand span{display:none}}
+@media(max-width:430px){header.has-install .brand span{display:none}}
 .install svg{width:15px;height:15px}
 .ios{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
 .ios.show{display:flex}
@@ -104,11 +106,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px}
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("app-sw.js").catch(function(){});
   if (standalone) return;
-  if (ios) btn.classList.add("show");
-  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; btn.classList.add("show"); });
-  window.addEventListener("appinstalled", function(){ deferred = null; btn.classList.remove("show"); });
+  function on(){ btn.classList.add("show"); document.querySelector("header").classList.add("has-install"); }
+  function off(){ btn.classList.remove("show"); document.querySelector("header").classList.remove("has-install"); }
+  if (ios) on();
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; on(); });
+  window.addEventListener("appinstalled", function(){ deferred = null; off(); });
   btn.addEventListener("click", async function(){
-    if (deferred) { deferred.prompt(); var r = await deferred.userChoice; if (r.outcome === "accepted") btn.classList.remove("show"); deferred = null; }
+    if (deferred) { deferred.prompt(); var r = await deferred.userChoice; if (r.outcome === "accepted") off(); deferred = null; }
     else if (ios) document.getElementById("iosHelp").classList.add("show");
   });
   document.getElementById("iosOk").onclick = function(){ document.getElementById("iosHelp").classList.remove("show"); };
@@ -130,17 +134,18 @@ try{ lang = localStorage.getItem("pc_lang") || "ms"; }catch(e){}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+let lastHtml = "";
 function render(){
   document.documentElement.lang = lang;
   document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on", b.dataset.l===lang));
   $("#installTxt").textContent = lang==="en" ? "Install App" : "Pasang App";
   $("#iosT").textContent = lang==="en" ? "Install on iPhone" : "Pasang di iPhone";
   $("#iosP").innerHTML = lang==="en" ? 'Tap the Share button ⬆️ in Safari, then choose <b style="display:inline;font-size:inherit">Add to Home Screen</b>.' : 'Tekan butang Kongsi ⬆️ di Safari, kemudian pilih <b style="display:inline;font-size:inherit">Tambah ke Skrin Utama</b>.';
-  $("#grid").innerHTML = PC.APPS.filter(a=>a.show!==false).map(a=>{
+  const html = PC.APPS.filter(a=>a.show!==false).map(a=>{
     const url = PC.link(a);
     const attr = url ? `href="${esc(url)}"` + (a.type==="apk" ? " download" : ` target="_blank" rel="noopener"`) : "";
     const logo = a.img
-      ? `<span class="logo pic"><img src="${esc(a.img)}" alt="${esc(a.name)}" loading="lazy"></span>`
+      ? `<span class="logo pic"><img src="${esc(a.img)}" alt="${esc(a.name)}" fetchpriority="high" decoding="async"></span>`
       : `<span class="logo" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.ini)}</span>`;
     const p = PC.priceLabel(a, lang);
     return `<a class="app ${url?"":"na"}" ${attr} title="${esc(a[lang]||a.ms)}">
@@ -149,6 +154,7 @@ function render(){
       <span class="meta">${p?`<span class="price ${a.plan==="free"?"free":""}">${esc(p)}</span>`:""}${a.type==="apk"?`<span class="apk">APK</span>`:""}${a.note?`<span class="note">${esc(a.note)}</span>`:""}</span>
     </a>`;
   }).join("");
+  if (html !== lastHtml) { $("#grid").innerHTML = html; lastHtml = html; }
 }
 
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{ lang=b.dataset.l; try{localStorage.setItem("pc_lang",lang)}catch(_){}; render(); });

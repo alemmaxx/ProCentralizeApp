@@ -85,6 +85,12 @@
     return undefined;
   }
 
+  var LS = "pc_apps_v1";
+  function cached() {
+    try { var l = JSON.parse(localStorage.getItem(LS) || "null"); if (l && l.length) setList(l); } catch (e) {}
+  }
+  function remember(list) { try { localStorage.setItem(LS, JSON.stringify(list)); } catch (e) {} }
+
   async function load() {
     try {
       var url = "https://firestore.googleapis.com/v1/projects/" + FIREBASE.projectId +
@@ -93,7 +99,7 @@
       if (res.ok) {
         var json = await res.json();
         var list = json.fields && json.fields.list ? val(json.fields.list) : null;
-        if (list && list.length) return setList(list);
+        if (list && list.length) { remember(list); return setList(list); }
       }
     } catch (e) { /* guna DEFAULTS */ }
     return APPS;
@@ -106,7 +112,8 @@
   }
 
   setList(null);
+  cached();
   window.PC = { FIREBASE: FIREBASE, DOC_PATH: DOC_PATH, ADMIN_EMAIL: ADMIN_EMAIL, CATS: CATS, COLORS: COLORS,
     DEFAULTS: DEFAULTS, APPS: APPS, load: load, setList: setList, priceLabel: priceLabel, link: link,
-    initials: initials, openAdmin: openAdmin };
+    initials: initials, openAdmin: openAdmin, remember: remember };
 })();
