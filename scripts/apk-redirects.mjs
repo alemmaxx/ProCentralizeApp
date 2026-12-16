@@ -33,6 +33,7 @@ for (const [name, v] of Object.entries(map)) {
     redirects.push({ source: `/apk/${src}`, destination: v.url, type: 302 });
   }
 }
+redirects.push({ source: "/apk/:app/:tag/:file", destination: `https://github.com/${OWNER}/:app/releases/download/:tag/:file`, type: 302 });
 redirects.push({ source: "/apk/:app", destination: `https://github.com/${OWNER}/:app/releases/latest/download/:app.apk`, type: 302 });
 fb.hosting.redirects = redirects;
 fs.writeFileSync("firebase.json", JSON.stringify(fb, null, 2));

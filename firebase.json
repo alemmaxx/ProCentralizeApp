@@ -51,6 +51,11 @@
     ],
     "redirects": [
       {
+        "source": "/apk/:app/:tag/:file",
+        "destination": "https://github.com/alemmaxx/:app/releases/download/:tag/:file",
+        "type": 302
+      },
+      {
         "source": "/apk/:app",
         "destination": "https://github.com/alemmaxx/:app/releases/latest",
         "type": 302

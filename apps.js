@@ -159,19 +159,35 @@
     });
   }
 
-  /* Versi APK terkini dibaca dari apk-map.json (dikemas kini oleh GitHub Actions).
-     Butang muat turun kekal guna pautan domain sendiri: /apk/NamaApp */
-  var apkMap = null;
-  function resolveApk(url) {
-    var m = String(url).match(/\/apk\/([\w.-]+)\/?$/);
-    if (!m) return Promise.resolve(null);
-    var app = m[1];
+  /* Versi APK terkini: disemak terus dari GitHub bila app ditekan (sentiasa terkini).
+     Pautan muat turun tetap melalui domain sendiri: /apk/NamaApp/versi/fail.apk */
+  var OWNER = "alemmaxx", apkMap = null, apkCache = {};
+  function siteRoot(url) { return String(url).replace(/\/apk\/.*$/, "/apk/"); }
+  function fromMap(app) {
     if (!apkMap) apkMap = fetch(BASE + "apk-map.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
     return apkMap.then(function (map) {
       var k = Object.keys(map).find(function (n) { return n.toLowerCase() === app.toLowerCase(); });
-      return k ? { url: url, tag: map[k].tag } : null;
+      return k ? { app: k, tag: map[k].tag, file: map[k].file } : null;
     });
+  }
+  function resolveApk(url) {
+    var m = String(url).match(/\/apk\/([\w.-]+)\/?$/);
+    if (!m) return Promise.resolve(null);
+    var app = m[1], root = siteRoot(url);
+    if (!apkCache[app]) apkCache[app] = fetch("https://api.github.com/repos/" + OWNER + "/" + app + "/releases/latest", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var apks = j && j.assets ? j.assets.filter(function (a) { return /\.apk$/i.test(a.name); }) : [];
+        var best = apks.find(function (a) { return /v?\d+\.\d+/.test(a.name); }) || apks[0];
+        return best ? { app: app, tag: j.tag_name, file: best.name } : fromMap(app);
+      })
+      .catch(function () { return fromMap(app); })
+      .then(function (v) {
+        if (!v) return null;
+        return { url: root + encodeURIComponent(v.app) + "/" + encodeURIComponent(v.tag) + "/" + encodeURIComponent(v.file), tag: v.tag };
+      });
+    return apkCache[app];
   }
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[data-apk]");
