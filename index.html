@@ -54,6 +54,10 @@ header .wrap{display:flex;align-items:center;gap:12px;height:64px}
 
 main.wrap{padding-top:48px;padding-bottom:70px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:40px 28px;justify-items:center}
+.tile{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:260px}
+.adbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:800;color:var(--gold2);border:1.5px solid rgba(212,175,55,.45);background:rgba(212,175,55,.08)}
+.adbtn:active{transform:scale(.96)}
+.adbtn svg{width:13px;height:13px}
 .app{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;width:100%;max-width:260px;transition:transform .2s}
 .app:hover{transform:translateY(-4px)}
 .app:active{transform:scale(.97)}
@@ -175,11 +179,12 @@ function render(){
       ? `<span class="logo pic"><img src="${esc(a.img)}" alt="${esc(a.name)}" fetchpriority="high" decoding="async"></span>`
       : `<span class="logo" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.ini)}</span>`;
     const p = PC.priceLabel(a, lang);
-    return `<a class="app ${url?"":"na"}" ${attr} title="${esc(a[lang]||a.ms)}">
+    const ad = /^https?:\/\//.test(a.ad||"") ? `<a class="adbtn" href="${esc(a.ad)}"${STANDALONE?"":` target="_blank" rel="noopener"`}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>${lang==="en"?"Promo":"Iklan"}</a>` : "";
+    return `<div class="tile"><a class="app ${url?"":"na"}" ${attr} title="${esc(a[lang]||a.ms)}">
       ${logo}
       <span class="name">${esc(a.name)}</span>
       <span class="meta">${p?`<span class="price ${a.plan==="free"?"free":""}">${esc(p)}</span>`:""}${a.type==="apk"?`<span class="apk">APK</span>`:""}${a.note?`<span class="note">${esc(a.note)}</span>`:""}</span>
-    </a>`;
+    </a>${ad}</div>`;
   }).join("");
   if (html !== lastHtml) { $("#grid").innerHTML = html; lastHtml = html; }
 }

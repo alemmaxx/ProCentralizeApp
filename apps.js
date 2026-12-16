@@ -49,7 +49,7 @@
     APPS.length = 0;
     (list || DEFAULTS).forEach(function (a, i) {
       var c = COLORS[i % COLORS.length];
-      APPS.push(Object.assign({ show: true, frame: false, img: "", apk: "", apkName: "", c1: c[0], c2: c[1] }, a, {
+      APPS.push(Object.assign({ show: true, frame: false, ad: "", img: "", apk: "", apkName: "", c1: c[0], c2: c[1] }, a, {
         ini: initials(a.name), c1: a.c1 || c[0], c2: a.c2 || c[1]
       }));
     });

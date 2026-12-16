@@ -244,6 +244,7 @@ function renderEdit(i, isNew = false) {
       <div class="f ${a.type === "apk" ? "" : "hide"}" id="pcApk"><label>Pautan APK</label>
         <input class="in" type="url" id="apkUrl" value="${esc(a.apk)}" placeholder="https://procentralizeapp.web.app/apk/NamaApp">
       </div>
+      <div class="f"><label>Pautan iklan (pilihan)</label><input class="in" type="url" data-k="ad" value="${esc(a.ad)}" placeholder="https://"></div>
       <button class="btn red" style="width:100%" data-del>Padam app ini</button>
     </div>
     <div class="ft"><span class="msg" id="pcMsg"></span><button class="btn gold" id="pcDone">Siap</button></div>
@@ -296,6 +297,7 @@ function problem(a) {
   if (a.plan === "monthly" && !(a.price > 0)) return a.name + ": isi harga RM";
   if (a.type === "apk" && !/^https?:\/\/\S+/.test(a.apk || "")) return a.name + ": isi pautan APK";
   if (a.type !== "apk" && !/^https?:\/\/\S+/.test(a.url)) return a.name + ": pautan mesti bermula https://";
+  if ((a.ad || "").trim() && !/^https?:\/\/\S+/.test(a.ad.trim())) return a.name + ": pautan iklan mesti bermula https://";
   return "";
 }
 
@@ -339,7 +341,7 @@ async function save() {
     id: a.id, name: a.name.trim(), cat: a.cat, type: a.type === "apk" ? "apk" : "web",
     url: a.type === "apk" ? "" : a.url.trim(), apk: a.apk || "", apkName: a.apkName || "", apkSize: a.apkSize || 0,
     img: a.img || "", plan: a.plan || "", price: a.plan === "monthly" ? a.price : 0, note: (a.note || "").trim(),
-    ms: (a.ms || "").trim(), en: (a.en || "").trim(), show: a.show !== false, frame: a.frame === true, c1: a.c1, c2: a.c2
+    ms: (a.ms || "").trim(), en: (a.en || "").trim(), show: a.show !== false, frame: a.frame === true, ad: (a.ad || "").trim(), c1: a.c1, c2: a.c2
   }));
   try {
     await F.setDoc(ref, { list: clean, updatedAt: F.serverTimestamp() });
