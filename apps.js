@@ -195,9 +195,34 @@
     e.preventDefault(); apkGuide(a.href, a.getAttribute("data-apk"));
   });
 
+  /* ===== Statistik klik (1 kiraan / telefon / app / jenis / hari) =====
+     Disimpan di Firestore pcStats/<appId>: open, ad, days.<YYYYMMDD>.o / .a */
+  function dayKey(d) { d = d || new Date(); return "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"); }
+  function track(appId, kind) {               // kind: "o" (buka/muat turun) | "a" (iklan)
+    try {
+      if (!appId) return;
+      var day = dayKey(), k = "pc_seen_" + appId + "_" + kind + "_" + day;
+      if (localStorage.getItem(k)) return;
+      localStorage.setItem(k, "1");
+      var docPath = "projects/" + FIREBASE.projectId + "/databases/(default)/documents/pcStats/" + appId;
+      var one = { integerValue: "1" };
+      fetch("https://firestore.googleapis.com/v1/projects/" + FIREBASE.projectId + "/databases/(default)/documents:commit?key=" + FIREBASE.apiKey, {
+        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ writes: [{ transform: { document: docPath, fieldTransforms: [
+          { fieldPath: kind === "a" ? "ad" : "open", increment: one },
+          { fieldPath: "days.`" + day + "`." + kind, increment: one }
+        ] } }] })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest && e.target.closest("[data-track]");
+    if (el) track(el.getAttribute("data-track"), el.getAttribute("data-kind") || "o");
+  }, true);
+
   setList(null);
   cached();
   window.PC = { FIREBASE: FIREBASE, DOC_PATH: DOC_PATH, ADMIN_EMAIL: ADMIN_EMAIL, CATS: CATS, COLORS: COLORS,
     DEFAULTS: DEFAULTS, APPS: APPS, load: load, setList: setList, priceLabel: priceLabel, link: link,
-    initials: initials, openAdmin: openAdmin, remember: remember, apkGuide: apkGuide };
+    initials: initials, openAdmin: openAdmin, remember: remember, apkGuide: apkGuide, track: track, dayKey: dayKey };
 })();

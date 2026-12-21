@@ -77,6 +77,10 @@ function mount() {
 #pcA .th{flex:none;width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;background-size:cover;background-position:center}
 #pcA .item .t{flex:1;min-width:0}
 #pcA .item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pcA .stat{font-size:11.5px;color:#9db3a7;margin-top:3px;display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+#pcA .stat b{display:inline;color:#f1d27a}
+#pcA .bars{display:inline-flex;align-items:flex-end;gap:2px;height:16px}
+#pcA .bars i{display:block;width:5px;background:#2fa86a;border-radius:2px 2px 0 0;min-height:2px}
 #pcA .item small{color:#9db3a7;font-size:12px}
 #pcA .tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#d4af37;color:#1a1405;margin-right:4px}
 #pcA .tag.g{background:rgba(47,168,106,.2);color:#6fe0a3}#pcA .tag.b{background:rgba(96,140,255,.18);color:#a9bfff}
@@ -173,7 +177,7 @@ function renderList(msg = "", cls = "") {
         <div class="item ${a.show === false ? "off" : ""}" data-i="${i}">
           <div class="ord"><button data-up title="Naik">▲</button><button data-down title="Turun">▼</button></div>
           ${thumb(a)}
-          <div class="t"><b>${esc(a.name)}</b><small>${tags(a) || "Tiada harga"}</small></div>
+          <div class="t"><b>${esc(a.name)}</b><small>${tags(a) || "Tiada harga"}</small><div class="stat" data-stat="${esc(a.id)}"></div></div>
           <label class="sw" title="Tunjuk"><input type="checkbox" data-show ${a.show !== false ? "checked" : ""}><span></span></label>
           <button class="btn line sm" data-edit>Ubah</button>
         </div>`).join("") || `<p style="color:#9db3a7">Tiada app.</p>`}
@@ -190,6 +194,7 @@ function renderList(msg = "", cls = "") {
     renderEdit(list.length - 1, true);
   };
   root.querySelector("#pcSave").onclick = save;
+  loadStats();
   root.querySelectorAll(".item").forEach(el => {
     const i = +el.dataset.i;
     el.querySelector("[data-edit]").onclick = () => renderEdit(i);
@@ -197,6 +202,22 @@ function renderList(msg = "", cls = "") {
     el.querySelector("[data-up]").onclick = () => { if (i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; dirty = true; renderList(); } };
     el.querySelector("[data-down]").onclick = () => { if (i < list.length - 1) { [list[i + 1], list[i]] = [list[i], list[i + 1]]; dirty = true; renderList(); } };
   });
+}
+/* Statistik: orang (telefon) unik sehari yang tekan app / iklan */
+async function loadStats() {
+  const today = PC.dayKey();
+  const last7 = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return PC.dayKey(d); });
+  for (const el of root.querySelectorAll("[data-stat]")) {
+    try {
+      const snap = await F.getDoc(F.doc(db, "pcStats", el.dataset.stat));
+      const d = snap.exists() ? snap.data() : {};
+      const days = d.days || {};
+      const t = days[today] || {};
+      const vals = last7.map(k => (days[k] && days[k].o) || 0), max = Math.max(1, ...vals);
+      el.innerHTML = `👆 <b>${d.open || 0}</b> · hari ini <b>${t.o || 0}</b>` + ((d.ad || t.a) ? ` · iklan <b>${d.ad || 0}</b>` : "") +
+        `<span class="bars" title="7 hari">${vals.map(v => `<i style="height:${Math.round(v / max * 16)}px"></i>`).join("")}</span>`;
+    } catch (e) { el.textContent = ""; }
+  }
 }
 function mark() { dirty = true; const m = root.querySelector("#pcMsg"); if (m) { m.textContent = "Ada perubahan"; m.className = "msg"; } }
 

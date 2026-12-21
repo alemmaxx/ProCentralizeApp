@@ -210,5 +210,17 @@ service cloud.firestore {
         allow update, delete: if pcAdmin();
       }
     }
+
+    // pcStats/{appId} - kiraan klik ProCentralize. Sesiapa boleh tambah +1
+    // (tanpa log masuk), hanya admin ProCentralize boleh baca.
+    match /pcStats/{appId} {
+      allow read: if request.auth != null && request.auth.token.email == 'admin@procentralizeapp.web.app';
+      allow create: if request.resource.data.keys().hasOnly(['open', 'ad', 'days'])
+                    && request.resource.data.get('open', 0) <= 1
+                    && request.resource.data.get('ad', 0) <= 1;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open', 'ad', 'days'])
+                    && request.resource.data.get('open', 0) <= resource.data.get('open', 0) + 1
+                    && request.resource.data.get('ad', 0) <= resource.data.get('ad', 0) + 1;
+    }
   }
 }

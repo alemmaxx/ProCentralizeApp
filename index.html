@@ -182,8 +182,8 @@ function render(){
       ? `<span class="logo pic"><img src="${esc(a.img)}" alt="${esc(a.name)}" fetchpriority="high" decoding="async"></span>`
       : `<span class="logo" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.ini)}</span>`;
     const p = PC.priceLabel(a, lang);
-    const ad = /^https?:\/\//.test(a.ad||"") ? `<a class="adbtn" href="${esc(a.ad)}"${STANDALONE?"":` target="_blank" rel="noopener"`}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>${lang==="en"?"Promo":"Iklan"}</a>` : "";
-    return `<div class="tile"><a class="app ${url?"":"na"}" ${attr} title="${esc(a[lang]||a.ms)}">
+    const ad = /^https?:\/\//.test(a.ad||"") ? `<a class="adbtn" data-track="${esc(a.id)}" data-kind="a" href="${esc(a.ad)}"${STANDALONE?"":` target="_blank" rel="noopener"`}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>${lang==="en"?"Promo":"Iklan"}</a>` : "";
+    return `<div class="tile"><a class="app ${url?"":"na"}" ${attr} data-track="${esc(a.id)}" data-kind="o" title="${esc(a[lang]||a.ms)}">
       ${logo}
       <span class="name">${esc(a.name)}</span>
       <span class="meta">${p?`<span class="price ${a.plan==="free"?"free":""}">${esc(p)}</span>`:""}${a.type==="apk"?`<span class="apk">APK</span>`:""}${a.note?`<span class="note">${esc(a.note)}</span>`:""}</span>

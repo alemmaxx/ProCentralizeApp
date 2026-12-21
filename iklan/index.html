@@ -248,7 +248,7 @@ window.__pcStart = (function(){
       var price = PC.priceLabel(a, lang), url = PC.link(a);
       var attr = url ? ('href="'+esc(url)+'"' + (a.type==='apk' ? ' data-apk="'+esc(a.name)+'"' : ' target="_blank" rel="noopener"')) : '';
       var cat = (PC.CATS[a.cat]||PC.CATS.biz)[lang];
-      return '<a class="card rv in'+(url?'':' na')+'" '+attr+'>'+
+      return '<a class="card rv in'+(url?'':' na')+'" '+attr+' data-track="'+esc(a.id)+'" data-kind="o">'+
         '<div class="ph" style="background:linear-gradient(135deg,'+a.c1+','+a.c2+')">'+
           (a.img ? '<img src="'+esc(a.img)+'" alt="'+esc(a.name)+'" loading="lazy">'
                  : '<div class="phone"><b>'+esc(a.ini)+'</b><small>'+esc(a.name)+'</small></div>')+

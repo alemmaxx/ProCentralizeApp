@@ -81,6 +81,7 @@ function authErr(e) {
   if (c.includes("invalid-email")) return t("errEmail");
   if (c.includes("network")) return t("errNet");
   if (c.includes("popup-closed") || c.includes("cancelled-popup")) return "";
+  if (c.includes("unauthorized-domain")) return lang === "en" ? "Google sign-in is not enabled for this site yet. Use email for now." : "Log masuk Google belum diaktifkan untuk laman ini. Guna e-mel buat masa ini.";
   return c || String(e);
 }
 async function shrink(file, max = 1600) {
@@ -259,7 +260,7 @@ function viewList() {
     $("#ls").querySelectorAll(".tk").forEach(b => b.onclick = () => { stack.push(viewList); openChat(b.dataset.id); });
   };
   unsubs.push(F.onSnapshot(q, snap => { rows = snap.docs.map(d => ({ id: d.id, ...d.data() })); draw(); },
-    e => { $("#ls").innerHTML = `<div class="err">${esc(e.code || e.message)}</div>`; }));
+    e => { $("#ls").innerHTML = `<div class="err">${e.code === "permission-denied" ? (lang === "en" ? "No access. Firestore rules for support chat are not installed yet." : "Tiada akses. Rules Firestore untuk chat sokongan belum dipasang.") : esc(e.code || e.message)}</div>`; }));
 }
 
 /* ---------- Chat ---------- */
