@@ -1,0 +1,214 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function myAdminDoc() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        myAdminDoc().role == 'superadmin';
+    }
+
+    function ownsTenant(tenantCode) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        myAdminDoc().tenantCode == tenantCode;
+    }
+
+    // tenants/{tenantCode} - senarai customer (nama company, expiry, status aktif,
+    // dataMode, dan config Firebase project customer kalau dataMode='own'). MESTI
+    // boleh dibaca SESIAPA SAHAJA (termasuk tanpa login) sebab Order.html (borang
+    // tempahan awam pelanggan) perlu baca dokumen ini berdasarkan ?biz=kod-customer
+    // dalam URL. "create" dibenarkan untuk customer DAFTAR SENDIRI (Cipta Akaun) -
+    // mereka cipta rekod untuk kod customer yang SAMA seperti dalam admins/{uid}
+    // dia sendiri (dicipta serta-merta sebelum ini). "update" dibenarkan untuk
+    // tenant sendiri (contoh: redeem kod promo untuk set expiryDate) SELAIN superadmin.
+    match /tenants/{tenantCode} {
+      allow read: if true;
+      allow create: if isSuperAdmin() || ownsTenant(tenantCode);
+      allow update: if isSuperAdmin() || ownsTenant(tenantCode);
+      allow delete: if isSuperAdmin();
+    }
+
+    // admins/{uid} - memetakan setiap akaun login (Firebase Auth UID, dalam Master
+    // Project ini) kepada peranan dia: {role:'superadmin'} ATAU
+    // {role:'tenant', tenantCode:'kod-customer'}. "create" dibenarkan untuk
+    // sesiapa cipta rekod DIRI SENDIRI (uid mesti sama), dengan role MESTI 'tenant'
+    // (elak self-promote jadi superadmin). Ubah/padam rekod sedia ada hanya superadmin.
+    match /admins/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isSuperAdmin());
+      allow create: if isSignedIn() && request.auth.uid == uid && request.resource.data.role == 'tenant';
+      allow update, delete: if isSuperAdmin();
+    }
+
+    // settings/{id} - tetapan platform (contoh: logo skrin log masuk). Public-read
+    // sebab dipaparkan pada skrin log masuk SEBELUM sesiapa log masuk.
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    // plans/{id} - pelan langganan (nama/harga/tempoh) dipaparkan pada skrin pilih
+    // pelan. Public-read supaya senang dipaparkan; hanya superadmin boleh urus.
+    match /plans/{id} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    // promoCodes/{code} - kod promo (tempoh diberi + tempoh sah kod + harga untuk
+    // Promoter). MESTI boleh dibaca SESIAPA SAHAJA (termasuk tanpa login) sebab DUA
+    // tempat baca ni tanpa log masuk: (1) tenant di skrin pilih pelan untuk validate
+    // kod, (2) PromoterPage.html (Halaman Promoter awam) untuk papar dropdown "Pilih
+    // Kod Promo" + harga. Cipta/padam kod hanya superadmin.
+    //
+    // "update" ada TIGA laluan dibenarkan:
+    //  1) isSuperAdmin() - urus penuh (tukar harga/tempoh/jenis produk, jana semula
+    //     kod, dsb) dalam panel Tetapan.
+    //  2) Tenant sendiri REDEEM kod di skrin pilih pelan (wirePromoForm di Admin.html)
+    //     - ni MESTI dibenarkan juga sebab client code tenant sendiri yang tanda kod
+    //     "used" (bukan superadmin), kalau tak dibenarkan permission-denied dan kod
+    //     promo "tak boleh pakai" terus untuk SEMUA tenant. Dikawal ketat: kod
+    //     tersebut belum "used" lagi, medan yang boleh diubah HANYA
+    //     used/usedAt/usedByTenantCode (tak boleh tenant ubah harga/tempoh/jenis
+    //     produk), used mesti ditukar kepada true (tak boleh "un-use"), dan
+    //     usedByTenantCode mesti sama dengan tenantCode akaun tenant tu sendiri
+    //     (elak tenant A tanda kod tu "used oleh tenant B").
+    //  3) Promoter TEMPAH (reserve) atau LEPAS TEMPAH (release) kod di
+    //     PromoterPage.html (TIADA log masuk langsung) - bila promoter daftar
+    //     jualan guna satu kod, kod tu terus "dikunci" (reserved=true) supaya
+    //     promoter lain (atau promoter yang sama) tak boleh guna kod SAMA untuk
+    //     pendaftaran lain, sampai pendaftaran jualan tu dipadam (reserved=false)
+    //     atau kod tu betul-betul "used" oleh customer sebenar. Dikawal ketat:
+    //     kod tersebut belum "used" (kod yang dah "used" sebenar tak boleh
+    //     disentuh langsung oleh laluan ni), dan medan yang boleh diubah HANYA
+    //     reserved/reservedSaleId (tak boleh promoter ubah harga/tempoh/jenis
+    //     produk/status "used" sebenar).
+    match /promoCodes/{code} {
+      allow read: if true;
+      allow create, delete: if isSuperAdmin();
+      allow update: if isSuperAdmin() ||
+        (
+          isSignedIn() &&
+          resource.data.used != true &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used','usedAt','usedByTenantCode']) &&
+          request.resource.data.used == true &&
+          request.resource.data.usedByTenantCode == myAdminDoc().tenantCode
+        ) ||
+        (
+          resource.data.used != true &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reserved','reservedSaleId'])
+        );
+    }
+
+    // promoters/{id} - senarai promoter (nama/emel/telefon/status aktif/peratus
+    // komisen), diurus superadmin dalam panel (tab Promoter). MESTI boleh dibaca
+    // SESIAPA SAHAJA (termasuk tanpa login) sebab PromoterPage.html (Halaman
+    // Promoter awam, diakses guna pautan unik ?promoter=<id>, TIADA log masuk)
+    // perlu baca dokumen ni untuk sahkan promoter wujud dan akaun masih aktif. Urus
+    // (tambah/suspend/padam/kemaskini peratus komisen) hanya superadmin.
+    match /promoters/{id} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    // promoterSales/{id} - rekod jualan customer yang didaftar promoter melalui
+    // Halaman Promoter (PromoterPage.html, TIADA log masuk). MESTI terbuka penuh
+    // (read+write tanpa login) sebab promoter sendiri hantar rekod jualan (termasuk
+    // slip bayaran) dan baca Ringkasan Jualan (Harian/Bulanan/Tahunan) miliknya
+    // sendiri terus dari borang awam - sama corak macam tenantData/{tenantCode} di
+    // bawah. Superadmin baca SEMUA rekod ini dalam tab "Jualan Promoter" untuk kira
+    // dan bayar komisen.
+    match /promoterSales/{id} {
+      allow read, write: if true;
+    }
+
+    // counters/{id} - dokumen kaunter turutan yang dikongsi (contoh:
+    // counters/promoterReceipt untuk No. Resit jualan promoter). Dibaca dan ditulis
+    // guna Firestore TRANSAKSI dalam PromoterPage.html (halaman awam promoter, TIADA
+    // log masuk) bila jualan customer disimpan - supaya No. Resit sentiasa turutan
+    // (000001, 000002, ...) dan TIDAK PERNAH berulang, walaupun ramai promoter simpan
+    // jualan pada masa yang sama. MESTI terbuka penuh (read+write tanpa login), sama
+    // corak macam promoterSales/tenantData di atas/bawah - TIADA login di
+    // PromoterPage.html langsung, jadi tiada cara lain nak kawal akses collection ni
+    // selain buka penuh macam collection awam lain dalam sistem ni.
+    match /counters/{id} {
+      allow read, write: if true;
+    }
+
+    // tenantData/{tenantCode} - data order/menu/tetapan SEBENAR untuk customer yang
+    // DAFTAR SENDIRI (dataMode='shared', dikongsi dalam Master Project ini, bukan
+    // project berasingan). MESTI terbuka penuh (read+write tanpa login) sebab
+    // pelanggan awam (Order.html) hantar tempahan TANPA log masuk - sama macam
+    // corak keselamatan dokumen kukusanAdmin/main asal dalam setiap project customer
+    // "own" yang sedia ada.
+    match /tenantData/{tenantCode} {
+      allow read, write: if true;
+    }
+
+    // platformDocs/{docId} - dokumen panduan/manual (PDF) dimuat naik oleh superadmin
+    // dalam panel Tetapan, dipaparkan secara automatik di Tetapan Syarikat SEMUA tenant.
+    // Baca hanya untuk pengguna yang dah log masuk (tenant admin dan superadmin); urus
+    // (tambah/padam) hanya superadmin.
+    match /platformDocs/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin();
+    }
+
+    // complaints/{tenantCode} - SATU thread chat/aduan bagi setiap customer (mesej dua
+    // hala: tenant <-> super admin), disimpan dalam Master Project sahaja (tanpa mengira
+    // dataMode tenant tu 'shared' atau 'own', sebab ciri ni ciri platform, bukan data
+    // order/menu perniagaan). Tenant HANYA boleh baca/tulis dokumen kod SENDIRI
+    // (ownsTenant) - tak boleh nampak/tulis thread customer lain. Super admin boleh
+    // baca dan tulis SEMUA thread (untuk senaraikan semua aduan dan balas).
+    match /complaints/{tenantCode} {
+      allow read, write: if isSuperAdmin() || ownsTenant(tenantCode);
+    }
+
+    // procentralize/{docId} - senarai app ProCentralize (procentralizeapp).
+    // Semua orang boleh baca (laman awam). Hanya akaun admin ProCentralize boleh ubah.
+    match /procentralize/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.token.email == 'admin@procentralizeapp.web.app';
+    }
+    // pcSupport/{ticketId} - Chat Sokongan ProCentralize. Pengguna hanya nampak
+    // tiket sendiri; admin ProCentralize nampak & balas semua.
+    match /pcSupport/{ticketId} {
+      function pcAdmin() {
+        return request.auth != null && request.auth.token.email == 'admin@procentralizeapp.web.app';
+      }
+      function owner() {
+        return request.auth != null && resource.data.uid == request.auth.uid;
+      }
+      allow read: if pcAdmin() || owner();
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'open';
+      allow update: if pcAdmin() || (owner()
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['updatedAt','last','lastFrom','unreadAdmin','unreadUser']));
+      allow delete: if pcAdmin();
+
+      match /messages/{msgId} {
+        function ticket() {
+          return get(/databases/$(database)/documents/pcSupport/$(ticketId)).data;
+        }
+        allow read: if pcAdmin() || (request.auth != null && ticket().uid == request.auth.uid);
+        allow create: if request.auth != null
+                      && request.resource.data.uid == request.auth.uid
+                      && ((pcAdmin() && request.resource.data.from == 'admin')
+                          || (request.resource.data.from == 'user'
+                              && ticket().uid == request.auth.uid
+                              && ticket().status != 'closed'));
+        allow update, delete: if pcAdmin();
+      }
+    }
+  }
+}

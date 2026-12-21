@@ -9,7 +9,9 @@
       "README.md",
       "deploy.bat",
       "FIRESTORE-RULES.txt",
-      "scripts/**"
+      "scripts/**",
+      "FIRESTORE-RULES-penuh.txt",
+      "STORAGE-RULES-penuh.txt"
     ],
     "headers": [
       {

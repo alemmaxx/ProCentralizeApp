@@ -1,0 +1,30 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /platform/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null &&
+        firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.role == 'superadmin';
+    }
+
+    // ProCentralize - gambar app & fail APK
+    match /procentralize/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.token.email == 'admin@procentralizeapp.web.app'
+                   && request.resource.size < 300 * 1024 * 1024;
+    }
+
+    // ProCentralize - screenshot Chat Sokongan (pengguna muat naik ke folder sendiri)
+    match /procentralize/support/{uid}/{allPaths=**} {
+      allow write: if request.auth != null
+                   && (request.auth.uid == uid || request.auth.token.email == 'admin@procentralizeapp.web.app')
+                   && request.resource.size < 10 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

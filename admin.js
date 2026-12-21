@@ -167,7 +167,7 @@ function renderList(msg = "", cls = "") {
   editIdx = -1;
   root.innerHTML = `
   <div class="box">
-    <div class="hd"><h2>Urus App</h2><button class="btn line sm" id="pcOut">Log keluar</button><button class="x" data-close>✕</button></div>
+    <div class="hd"><h2>Urus App</h2><a class="btn gold sm" href="${new URL("support/", document.querySelector('script[src*="apps.js"]') ? document.querySelector('script[src*="apps.js"]').src : location.href).href}">💬 Chat</a><button class="btn line sm" id="pcOut">Log keluar</button><button class="x" data-close>✕</button></div>
     <div class="bd">
       ${list.map((a, i) => `
         <div class="item ${a.show === false ? "off" : ""}" data-i="${i}">
