@@ -66,6 +66,7 @@
   function priceLabel(a, lang) {
     if (a.plan === "free") return lang === "en" ? "Free" : "Percuma";
     if (a.plan === "monthly" && a.price > 0) return "RM" + a.price + (lang === "en" ? "/month" : "/bulan");
+    if (a.plan === "lifetime" && a.price > 0) return "RM" + a.price + (lang === "en" ? " lifetime" : " seumur hidup");
     return "";
   }
   /* Pautan yang dibuka bila kad ditekan */

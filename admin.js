@@ -256,10 +256,11 @@ function renderEdit(i, isNew = false) {
         <div class="seg" data-seg="plan">
           <button data-v="free" class="${a.plan === "free" ? "on" : ""}">Percuma</button>
           <button data-v="monthly" class="${a.plan === "monthly" ? "on" : ""}">Sebulan</button>
+          <button data-v="lifetime" class="${a.plan === "lifetime" ? "on" : ""}">Seumur hidup</button>
           <button data-v="" class="${!a.plan ? "on" : ""}">Tiada</button>
         </div></div>
-      <div class="row2 ${a.plan === "monthly" ? "" : "hide"}" id="pcRm">
-        <div class="f"><label>RM / bulan</label><input class="in" type="number" min="0" step="0.5" inputmode="decimal" data-k="price" value="${a.price || ""}"></div>
+      <div class="row2 ${a.plan === "monthly" || a.plan === "lifetime" ? "" : "hide"}" id="pcRm">
+        <div class="f"><label id="pcRmL">${a.plan === "lifetime" ? "RM (sekali bayar)" : "RM / bulan"}</label><input class="in" type="number" min="0" step="0.5" inputmode="decimal" data-k="price" value="${a.price || ""}"></div>
       </div>
       <div class="f"><label>Nota harga</label><input class="in" data-k="note" value="${esc(a.note)}" maxlength="40" placeholder="cth 7 hari percuma"></div>
       <div class="f"><label>Jenis</label>
@@ -295,7 +296,8 @@ function renderEdit(i, isNew = false) {
     const b = e.target.closest("button"); if (!b) return;
     a[seg.dataset.seg] = seg.dataset.seg === "frame" ? b.dataset.v === "1" : b.dataset.v;
     seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-    q("#pcRm").classList.toggle("hide", a.plan !== "monthly");
+    q("#pcRm").classList.toggle("hide", a.plan !== "monthly" && a.plan !== "lifetime");
+    q("#pcRmL").textContent = a.plan === "lifetime" ? "RM (sekali bayar)" : "RM / bulan";
     q("#pcUrl").classList.toggle("hide", a.type === "apk");
     q("#pcOpen").classList.toggle("hide", a.type === "apk");
     q("#pcApk").classList.toggle("hide", a.type !== "apk");
@@ -326,7 +328,7 @@ function renderEdit(i, isNew = false) {
 function say(t, cls = "") { const m = root.querySelector("#pcMsg"); if (m) { m.textContent = t; m.className = "msg " + cls; } }
 function problem(a) {
   if (!a.name.trim()) return "Isi nama app";
-  if (a.plan === "monthly" && !(a.price > 0)) return a.name + ": isi harga RM";
+  if ((a.plan === "monthly" || a.plan === "lifetime") && !(a.price > 0)) return a.name + ": isi harga RM";
   if (a.type === "apk" && !/^https?:\/\/\S+/.test(a.apk || "")) return a.name + ": isi pautan APK";
   if (a.type !== "apk" && !/^https?:\/\/\S+/.test(a.url)) return a.name + ": pautan mesti bermula https://";
   if ((a.ad || "").trim() && !/^https?:\/\/\S+/.test(a.ad.trim())) return a.name + ": pautan iklan mesti bermula https://";
@@ -372,7 +374,7 @@ async function save() {
   const clean = list.map(a => ({
     id: a.id, name: a.name.trim(), cat: a.cat, type: a.type === "apk" ? "apk" : "web",
     url: a.type === "apk" ? "" : a.url.trim(), apk: a.apk || "", apkName: a.apkName || "", apkSize: a.apkSize || 0,
-    img: a.img || "", plan: a.plan || "", price: a.plan === "monthly" ? a.price : 0, note: (a.note || "").trim(),
+    img: a.img || "", plan: a.plan || "", price: (a.plan === "monthly" || a.plan === "lifetime") ? a.price : 0, note: (a.note || "").trim(),
     ms: (a.ms || "").trim(), en: (a.en || "").trim(), show: a.show !== false, frame: a.frame === true, ad: (a.ad || "").trim(), c1: a.c1, c2: a.c2
   }));
   try {
