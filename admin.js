@@ -77,10 +77,13 @@ function mount() {
 #pcA .th{flex:none;width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;background-size:cover;background-position:center}
 #pcA .item .t{flex:1;min-width:0}
 #pcA .item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pcA .stat{font-size:11.5px;color:#9db3a7;margin-top:3px;display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
-#pcA .stat b{display:inline;color:#f1d27a}
-#pcA .bars{display:inline-flex;align-items:flex-end;gap:2px;height:16px}
-#pcA .bars i{display:block;width:5px;background:#2fa86a;border-radius:2px 2px 0 0;min-height:2px}
+#pcA .item{flex-wrap:wrap}
+#pcA .stat{flex-basis:100%;padding-left:40px;display:flex;align-items:center;gap:6px;margin-top:-2px;font-size:11.5px;color:#9db3a7;white-space:nowrap;overflow:hidden}
+#pcA .stat:empty{display:none}
+#pcA .stat span.n{display:inline-flex;align-items:center;gap:3px;background:#0b1410;border-radius:7px;padding:2px 6px}
+#pcA .stat span.n em{font-style:normal;font-weight:800;color:#f1d27a}
+#pcA .bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px;margin-left:2px}
+#pcA .bars i{display:block;width:4px;background:#2fa86a;border-radius:2px 2px 0 0}
 #pcA .item small{color:#9db3a7;font-size:12px}
 #pcA .tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#d4af37;color:#1a1405;margin-right:4px}
 #pcA .tag.g{background:rgba(47,168,106,.2);color:#6fe0a3}#pcA .tag.b{background:rgba(96,140,255,.18);color:#a9bfff}
@@ -177,9 +180,10 @@ function renderList(msg = "", cls = "") {
         <div class="item ${a.show === false ? "off" : ""}" data-i="${i}">
           <div class="ord"><button data-up title="Naik">▲</button><button data-down title="Turun">▼</button></div>
           ${thumb(a)}
-          <div class="t"><b>${esc(a.name)}</b><small>${tags(a) || "Tiada harga"}</small><div class="stat" data-stat="${esc(a.id)}"></div></div>
+          <div class="t"><b>${esc(a.name)}</b><small>${tags(a) || "Tiada harga"}</small></div>
           <label class="sw" title="Tunjuk"><input type="checkbox" data-show ${a.show !== false ? "checked" : ""}><span></span></label>
           <button class="btn line sm" data-edit>Ubah</button>
+          <div class="stat" data-stat="${esc(a.id)}"></div>
         </div>`).join("") || `<p style="color:#9db3a7">Tiada app.</p>`}
       <button class="btn line" style="width:100%;margin-top:4px" id="pcAdd">+ Tambah App</button>
     </div>
@@ -214,8 +218,11 @@ async function loadStats() {
       const days = d.days || {};
       const t = days[today] || {};
       const vals = last7.map(k => (days[k] && days[k].o) || 0), max = Math.max(1, ...vals);
-      el.innerHTML = `👆 <b>${d.open || 0}</b> · hari ini <b>${t.o || 0}</b>` + ((d.ad || t.a) ? ` · iklan <b>${d.ad || 0}</b>` : "") +
-        `<span class="bars" title="7 hari">${vals.map(v => `<i style="height:${Math.round(v / max * 16)}px"></i>`).join("")}</span>`;
+      const any = vals.some(v => v > 0);
+      el.innerHTML = `<span class="n" title="Jumlah orang">👆<em>${d.open || 0}</em></span>` +
+        `<span class="n" title="Hari ini">Hari ini<em>${t.o || 0}</em></span>` +
+        ((d.ad || t.a) ? `<span class="n" title="Klik iklan">▶<em>${d.ad || 0}</em></span>` : "") +
+        (any ? `<span class="bars" title="7 hari">${vals.map(v => `<i style="height:${Math.max(2, Math.round(v / max * 14))}px;opacity:${v ? 1 : .25}"></i>`).join("")}</span>` : "");
     } catch (e) {
       el.innerHTML = e && e.code === "permission-denied"
         ? `📊 <span style="color:#fca5a5">Tiada akses — tambah rules pcStats</span>`
