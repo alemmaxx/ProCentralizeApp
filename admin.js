@@ -255,11 +255,11 @@ function renderEdit(i, isNew = false) {
         <div class="seg" data-seg="plan">
           <button data-v="free" class="${a.plan === "free" ? "on" : ""}">Percuma</button>
           <button data-v="monthly" class="${a.plan === "monthly" ? "on" : ""}">Sebulan</button>
-          <button data-v="lifetime" class="${a.plan === "lifetime" ? "on" : ""}">Seumur hidup</button>
+          <button data-v="lifetime" class="${a.plan === "lifetime" ? "on" : ""}">Bayar sekali</button>
           <button data-v="" class="${!a.plan ? "on" : ""}">Tiada</button>
         </div></div>
       <div class="row2 ${a.plan === "monthly" || a.plan === "lifetime" ? "" : "hide"}" id="pcRm">
-        <div class="f"><label id="pcRmL">${a.plan === "lifetime" ? "RM (sekali bayar)" : "RM / bulan"}</label><input class="in" type="number" min="0" step="0.5" inputmode="decimal" data-k="price" value="${a.price || ""}"></div>
+        <div class="f"><label id="pcRmL">${a.plan === "lifetime" ? "RM (bayar sekali)" : "RM / bulan"}</label><input class="in" type="number" min="0" step="0.5" inputmode="decimal" data-k="price" value="${a.price || ""}"></div>
       </div>
       <div class="f"><label>Nota harga</label><input class="in" data-k="note" value="${esc(a.note)}" maxlength="40" placeholder="cth 7 hari percuma"></div>
       <div class="f"><label>Jenis</label>
@@ -296,7 +296,7 @@ function renderEdit(i, isNew = false) {
     a[seg.dataset.seg] = seg.dataset.seg === "frame" ? b.dataset.v === "1" : b.dataset.v;
     seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
     q("#pcRm").classList.toggle("hide", a.plan !== "monthly" && a.plan !== "lifetime");
-    q("#pcRmL").textContent = a.plan === "lifetime" ? "RM (sekali bayar)" : "RM / bulan";
+    q("#pcRmL").textContent = a.plan === "lifetime" ? "RM (bayar sekali)" : "RM / bulan";
     q("#pcUrl").classList.toggle("hide", a.type === "apk");
     q("#pcOpen").classList.toggle("hide", a.type === "apk");
     q("#pcApk").classList.toggle("hide", a.type !== "apk");
