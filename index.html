@@ -129,6 +129,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px}
     <div class="vt"><span class="vi" id="vIcon"></span><span id="vName"></span></div>
     <button id="vReload" aria-label="Muat semula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
     <a id="vExt" target="_blank" rel="noopener" aria-label="Buka di Chrome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    <button id="vClose" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="vbody" id="vBody"><div class="vload" id="vLoad"></div></div>
 </div>
@@ -185,7 +186,7 @@ function render(){
       ? `<span class="logo pic"><img src="${esc(a.img)}" alt="${esc(a.name)}" fetchpriority="high" decoding="async"></span>`
       : `<span class="logo" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.ini)}</span>`;
     const p = PC.priceLabel(a, lang);
-    const ad = /^https?:\/\//.test(a.ad||"") ? `<a class="adbtn" data-track="${esc(a.id)}" data-kind="a" href="${esc(a.ad)}"${STANDALONE?"":` target="_blank" rel="noopener"`}><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>${lang==="en"?"Promo":"Iklan"}</a>` : "";
+    const ad = /^https?:\/\//.test(a.ad||"") ? `<a class="adbtn" data-track="${esc(a.id)}" data-kind="a" data-ad="${esc(a.id)}" href="${esc(a.ad)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>${lang==="en"?"Promo":"Iklan"}</a>` : "";
     return `<div class="tile"><a class="app ${url?"":"na"}" ${attr} data-track="${esc(a.id)}" data-kind="o" title="${esc(a[lang]||a.ms)}">
       ${logo}
       <span class="name">${esc(a.name)}</span>
@@ -201,38 +202,58 @@ $("#adminLogo").addEventListener("click", e=>{ e.preventDefault(); PC.openAdmin(
 const frames = {};          // iframe yang dibuka kekal hidup (tukar app tanpa muat semula)
 let current = null;
 const ALLOW = "camera; microphone; geolocation; fullscreen; clipboard-read; clipboard-write; display-capture; autoplay; picture-in-picture; web-share; payment";
-function openApp(id, push){
-  const a = PC.APPS.find(x=>x.id===id); if(!a || !a.url) return;
-  current = id;
-  $("#vName").textContent = a.name;
+/* Pautan video popular ditukar ke versi "embed" supaya boleh dimainkan di dalam ProCentralize */
+function embedUrl(u){
+  try {
+    const x = new URL(u), h = x.hostname.replace(/^www\.|^m\./, "");
+    let m;
+    if (h === "youtu.be") return "https://www.youtube.com/embed/" + x.pathname.slice(1) + "?autoplay=1&playsinline=1&rel=0";
+    if (h.endsWith("youtube.com")) {
+      if (x.searchParams.get("v")) return "https://www.youtube.com/embed/" + x.searchParams.get("v") + "?autoplay=1&playsinline=1&rel=0";
+      if ((m = x.pathname.match(/^\/(shorts|live|embed)\/([\w-]+)/))) return "https://www.youtube.com/embed/" + m[2] + "?autoplay=1&playsinline=1&rel=0";
+    }
+    if (h.endsWith("tiktok.com") && (m = x.pathname.match(/\/video\/(\d+)/))) return "https://www.tiktok.com/embed/v2/" + m[1];
+    if (h.endsWith("instagram.com") && (m = x.pathname.match(/^\/(reel|p)\/([\w-]+)/))) return "https://www.instagram.com/" + m[1] + "/" + m[2] + "/embed";
+    if (h.endsWith("facebook.com") || h === "fb.watch") return "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(u) + "&show_text=false";
+  } catch (e) {}
+  return u;
+}
+function openApp(id, push, adMode){
+  const a = PC.APPS.find(x=>x.id===id); if(!a) return;
+  const url = adMode ? embedUrl(a.ad || "") : a.url;
+  if (!url) return;
+  const key = (adMode ? "ad:" : "") + id;
+  current = key;
+  $("#vName").textContent = adMode ? a.name + " · " + (lang==="en"?"Promo":"Iklan") : a.name;
   const vi = $("#vIcon");
   if (a.img) { vi.style.cssText = `background-image:url('${a.img}')`; vi.textContent = ""; }
   else { vi.style.cssText = `background:linear-gradient(135deg,${a.c1},${a.c2})`; vi.textContent = a.ini; }
-  $("#vExt").href = a.url;
+  $("#vExt").href = adMode ? a.ad : a.url;
   Object.values(frames).forEach(f=>f.classList.remove("on"));
-  let f = frames[id];
-  if (!f || f.dataset.src !== a.url) {
+  let f = frames[key];
+  if (!f || f.dataset.src !== url) {
     if (f) f.remove();
     f = document.createElement("iframe");
     f.setAttribute("allow", ALLOW);
     f.setAttribute("allowfullscreen", "");
     f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-    f.dataset.src = a.url;
+    f.dataset.src = url;
     const ld = $("#vLoad"); ld.style.transition="none"; ld.style.width="0"; requestAnimationFrame(()=>{ ld.style.transition="width 1.2s ease"; ld.style.width="80%"; });
     f.onload = () => { ld.style.width="100%"; setTimeout(()=>{ ld.style.width="0"; }, 250); };
-    f.src = a.url;
+    f.src = url;
     $("#vBody").appendChild(f);
-    frames[id] = f;
+    frames[key] = f;
     const keys = Object.keys(frames);              // simpan maksimum 4 app terbuka
-    if (keys.length > 4) { const old = keys.find(k=>k!==id); frames[old].remove(); delete frames[old]; }
+    if (keys.length > 4) { const old = keys.find(k=>k!==key); frames[old].remove(); delete frames[old]; }
   }
   f.classList.add("on");
   $("#viewer").classList.add("show");
   document.body.style.overflow = "hidden";
-  if (push !== false && !(history.state && history.state.pcApp)) history.pushState({ pcApp: id }, "", "#" + id);
+  if (push !== false && !(history.state && history.state.pcApp)) history.pushState({ pcApp: key }, "", "#" + id);
 }
 function closeApp(){
   if (!$("#viewer").classList.contains("show")) return;
+  Object.keys(frames).filter(k=>k.startsWith("ad:")).forEach(k=>{ frames[k].remove(); delete frames[k]; });
   $("#viewer").classList.remove("show");
   document.body.style.overflow = "";
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -241,10 +262,13 @@ function closeApp(){
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
 }
 document.addEventListener("click", e=>{
+  const ad = e.target.closest("a[data-ad]");
+  if (ad) { e.preventDefault(); openApp(ad.dataset.ad, true, true); return; }
   const c = e.target.closest("a[data-open]"); if(!c) return;
   e.preventDefault(); openApp(c.dataset.open);
 });
 $("#vBack").onclick = () => closeApp();
+$("#vClose").onclick = () => closeApp();
 $("#vReload").onclick = () => { const f = frames[current]; if (f) { f.src = f.dataset.src; } };
 /* Butang Back telefon: tutup app (bukan buka semula) */
 window.addEventListener("popstate", () => closeApp());
