@@ -218,11 +218,10 @@ async function loadStats() {
       const days = d.days || {};
       const t = days[today] || {};
       const vals = last7.map(k => (days[k] && days[k].o) || 0), max = Math.max(1, ...vals);
-      const any = vals.some(v => v > 0);
       el.innerHTML = `<span class="n" title="Jumlah orang">👆<em>${d.open || 0}</em></span>` +
         `<span class="n" title="Hari ini">Hari ini<em>${t.o || 0}</em></span>` +
-        ((d.ad || t.a) ? `<span class="n" title="Klik iklan">▶<em>${d.ad || 0}</em></span>` : "") +
-        (any ? `<span class="bars" title="7 hari">${vals.map(v => `<i style="height:${Math.max(2, Math.round(v / max * 14))}px;opacity:${v ? 1 : .25}"></i>`).join("")}</span>` : "");
+        `<span class="n" title="Klik iklan">▶<em>${d.ad || 0}</em></span>` +
+        `<span class="bars" title="7 hari">${vals.map(v => `<i style="height:${Math.max(2, Math.round(v / max * 14))}px;opacity:${v ? 1 : .25}"></i>`).join("")}</span>`;
     } catch (e) {
       el.innerHTML = e && e.code === "permission-denied"
         ? `📊 <span style="color:#fca5a5">Tiada akses — tambah rules pcStats</span>`
