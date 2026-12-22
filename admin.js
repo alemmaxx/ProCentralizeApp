@@ -216,7 +216,11 @@ async function loadStats() {
       const vals = last7.map(k => (days[k] && days[k].o) || 0), max = Math.max(1, ...vals);
       el.innerHTML = `👆 <b>${d.open || 0}</b> · hari ini <b>${t.o || 0}</b>` + ((d.ad || t.a) ? ` · iklan <b>${d.ad || 0}</b>` : "") +
         `<span class="bars" title="7 hari">${vals.map(v => `<i style="height:${Math.round(v / max * 16)}px"></i>`).join("")}</span>`;
-    } catch (e) { el.textContent = ""; }
+    } catch (e) {
+      el.innerHTML = e && e.code === "permission-denied"
+        ? `📊 <span style="color:#fca5a5">Tiada akses — tambah rules pcStats</span>`
+        : `📊 <span style="color:#fca5a5">${esc((e && (e.code || e.message)) || "ralat")}</span>`;
+    }
   }
 }
 function mark() { dirty = true; const m = root.querySelector("#pcMsg"); if (m) { m.textContent = "Ada perubahan"; m.className = "msg"; } }
