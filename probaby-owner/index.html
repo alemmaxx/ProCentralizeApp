@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ProBaby Owner</title>
+<meta name="theme-color" content="#131A2B">
+<style>
+:root{--night:#131A2B;--card:#1F2940;--card2:#2B3757;--cream:#FFF3E4;--soft:#AAB4CF;--lamp:#FFC38A;--mint:#8FD9B6;--rose:#FF8E8A}
+*{box-sizing:border-box;margin:0}
+body{background:var(--night);color:var(--cream);font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+h1{font-size:22px;flex:1}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:12px;min-height:44px;padding:0 14px;background:var(--card)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.big{background:var(--lamp);color:var(--night);font-weight:700;width:100%;min-height:54px;border-radius:18px}
+#login{padding-top:22vh;text-align:center}#login h1{font-size:28px;margin-bottom:24px}
+#msg{color:var(--rose);margin-top:14px;min-height:22px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.nums div{background:var(--card);border-radius:18px;padding:14px 16px}
+.nums b{display:block;font-size:28px;font-variant-numeric:tabular-nums}.nums span{color:var(--soft);font-size:14px}
+.nums .m b{color:var(--mint)}
+.bar{display:flex;gap:8px;margin-bottom:10px}
+.bar button{flex:1 1 auto;color:var(--soft);padding:0 8px;white-space:nowrap}.bar button[aria-pressed=true]{background:var(--card2);color:var(--cream);font-weight:700}
+input{width:100%;font:inherit;color:inherit;background:var(--card);border:0;border-radius:12px;min-height:46px;padding:0 14px;margin-bottom:10px}
+input::placeholder{color:var(--soft)}
+li{list-style:none;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px}ul{padding:0}
+.r{display:flex;gap:10px;align-items:baseline}.r b{flex:1;min-width:0;overflow-wrap:anywhere}
+.ok{color:var(--mint)}.no{color:var(--soft)}
+small{color:var(--soft);font-size:14px}
+.code{margin-top:6px;background:var(--card2);min-height:40px;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="login" hidden><h1>ProBaby Owner</h1><button class="big" id="go">Login Google</button><p id="msg" role="status"></p></section>
+  <section id="page" hidden>
+    <header><h1>ProBaby Owner</h1><button id="again">Refresh</button><button id="bye">Keluar</button></header>
+    <div class="nums">
+      <div class="m"><b id="paid">–</b><span>Dah bayar</span></div><div class="m"><b id="rm">–</b><span>Jualan (sebelum caj)</span></div>
+      <div><b id="open">–</b><span>Belum bayar</span></div><div><b id="promo">–</b><span>Telefon guna promo</span></div>
+    </div>
+    <div class="bar" role="group" aria-label="Pilih senarai"><button data-f="paid">Dah bayar</button><button data-f="pending">Belum bayar</button><button data-f="all">Semua</button></div>
+    <input id="q" type="search" placeholder="Cari email" aria-label="Cari email">
+    <ul id="list"></ul><p id="none" class="no" role="status"></p>
+  </section>
+</main>
+<script src="../apps.js"></script>
+<script type="module">
+const V = "10.13.0", OWNER = "kukusanlegacy@gmail.com", API = "https://asia-southeast1-kukusanmy.cloudfunctions.net/pb_owner";
+const [{ initializeApp }, A] = await Promise.all([import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`), import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
+const auth = A.getAuth(initializeApp(PC.FIREBASE, "pb-owner"));   // own session, apart from the ProCentralize admin
+const $ = (i) => document.getElementById(i); let data = null, show = "paid";
+const day = (t) => t ? new Date(t).toLocaleString("ms-MY", { timeZone: "Asia/Kuala_Lumpur", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+function out(why = "") { data = null; $("list").replaceChildren(); $("page").hidden = true; $("login").hidden = false; $("msg").textContent = why; }
+function draw() {
+  $("paid").textContent = data.paid; $("rm").textContent = "RM" + data.rm; $("open").textContent = data.total - data.paid; $("promo").textContent = data.promo;
+  document.querySelectorAll("[data-f]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === show));
+  const q = $("q").value.trim().toLowerCase(), rows = data.orders.filter((o) => (show === "all" || o.status === show) && (o.email || "").includes(q));
+  $("list").replaceChildren(...rows.map((o) => {
+    const li = el("li"), r = el("div", "r"), paid = o.status === "paid"; r.append(el("b", "", o.email || "–"), el("span", paid ? "ok" : "no", paid ? "RM" + o.amount : "Belum bayar"));
+    li.append(r, el("small", "", day(paid ? o.paidAt || o.at : o.at) + (paid ? ` · ${o.phones}/${data.max} telefon` : "")));
+    if (paid) { const b = el("button", "code", "Tunjuk Kod Pro"); b.onclick = () => { b.textContent = b.textContent === o.code ? "Tunjuk Kod Pro" : o.code; }; li.append(el("br"), b); }
+    return li; }));
+  $("none").textContent = rows.length ? (data.total > data.orders.length ? `${data.orders.length} pesanan terbaru sahaja` : "") : "Tiada lagi";
+}
+async function load() {
+  $("login").hidden = true; $("page").hidden = false; $("none").textContent = "Memuat…"; $("again").disabled = true;
+  try {
+    const r = await fetch(API, { method: "POST", headers: { Authorization: "Bearer " + await auth.currentUser.getIdToken() } });
+    if (r.status === 401 || r.status === 403) { await A.signOut(auth); return out("Guna akaun " + OWNER); }
+    if (!r.ok) throw 0; data = await r.json(); draw();
+  } catch { $("none").textContent = "Gagal. Tekan Refresh."; } finally { $("again").disabled = false; }
+}
+$("go").onclick = async () => { $("msg").textContent = ""; const g = new A.GoogleAuthProvider(); g.setCustomParameters({ login_hint: OWNER });
+  try { await A.signInWithPopup(auth, g); } catch (e) { $("msg").textContent = /popup-closed|cancelled/.test(e.code) ? "" : "Login gagal. Cuba lagi."; } };
+$("bye").onclick = () => A.signOut(auth); $("again").onclick = load; $("q").oninput = () => data && draw();
+document.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { show = b.dataset.f; if (data) draw(); });
+A.onAuthStateChanged(auth, (u) => { if (!u) { if (!$("msg").textContent) out(); else out($("msg").textContent); } else load(); });
+</script>
+</body>
+</html>
