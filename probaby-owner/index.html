@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms" translate="no" class="notranslate">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
 <meta name="robots" content="noindex,nofollow">
 <title>ProBaby Owner</title>
 <meta name="theme-color" content="#131A2B">
 <style>
 :root{--night:#131A2B;--card:#1F2940;--card2:#2B3757;--cream:#FFF3E4;--soft:#AAB4CF;--lamp:#FFC38A;--mint:#8FD9B6;--rose:#FF8E8A}
 *{box-sizing:border-box;margin:0}
+body{-webkit-user-select:none;user-select:none}input,.r b,.code{-webkit-user-select:text;user-select:text}   /* no search or translate box when a word is tapped */
 body{background:var(--night);color:var(--cream);font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
 main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
@@ -72,11 +74,11 @@ async function load() {
   $("login").hidden = true; $("page").hidden = false; $("none").textContent = "Memuat…"; $("again").disabled = true;
   try {
     const r = await fetch(API, { method: "POST", headers: { Authorization: "Bearer " + await auth.currentUser.getIdToken() } });
-    if (r.status === 401 || r.status === 403) { await A.signOut(auth); return out("Guna akaun " + OWNER); }
+    if (r.status === 401 || r.status === 403) { const who = auth.currentUser?.email || "tiada email"; $("msg").textContent = r.status === 403 ? `${who} bukan owner. Pilih ${OWNER}` : `${who}: login tak dapat disahkan (401)`; await A.signOut(auth); return; }
     if (!r.ok) throw 0; data = await r.json(); draw();
   } catch { $("none").textContent = "Gagal. Tekan Refresh."; } finally { $("again").disabled = false; }
 }
-$("go").onclick = async () => { $("msg").textContent = ""; const g = new A.GoogleAuthProvider(); g.setCustomParameters({ login_hint: OWNER });
+$("go").onclick = async () => { $("msg").textContent = ""; const g = new A.GoogleAuthProvider(); g.setCustomParameters({ prompt: "select_account" });   // always ask which account
   try { await A.signInWithPopup(auth, g); } catch (e) { $("msg").textContent = /popup-closed|cancelled/.test(e.code) ? "" : "Login gagal. Cuba lagi."; } };
 $("bye").onclick = () => A.signOut(auth); $("again").onclick = load; $("q").oninput = () => data && draw();
 document.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { show = b.dataset.f; if (data) draw(); });
