@@ -43,6 +43,25 @@ header .wrap{display:flex;align-items:center;gap:12px;height:64px}
 .lang{flex:none}
 .help{flex:none;width:36px;height:36px;border-radius:999px;display:grid;place-items:center;color:var(--gold);background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.3)}
 .help:active{transform:scale(.94)}
+button.help{cursor:pointer;padding:0}
+.hist{position:fixed;inset:0;z-index:45;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+.hist.show{display:flex}
+.hist .bx{width:min(520px,100%);max-height:80vh;display:flex;flex-direction:column;background:#0f1d17;border:1px solid rgba(212,175,55,.2);border-radius:22px 22px 0 0;overflow:hidden}
+.hist .hd{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.hist .hd b{flex:1;font-size:17px}
+.hist .hd button{font-size:13px;font-weight:700;color:var(--muted);padding:6px 10px;border-radius:10px}
+.hist .hd .x{width:34px;height:34px;border-radius:50%;background:#13241c;font-size:16px;padding:0}
+.hist .ls{overflow:auto;padding:8px 10px calc(14px + env(safe-area-inset-bottom))}
+.hist .it{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;width:100%;text-align:left}
+.hist .it:active{background:#13241c}
+.hist .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;background-size:contain;background-position:center;background-repeat:no-repeat}
+.hist .tx{flex:1;min-width:0}
+.hist .tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .tx small{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .del{flex:none;width:32px;height:32px;border-radius:50%;color:var(--dim);font-size:15px}
+.hist .empty{text-align:center;color:var(--dim);padding:36px 0}
+@media(min-width:600px){.hist{align-items:center}.hist .bx{border-radius:22px}}
+@media(max-width:400px){.brand{font-size:16px;gap:8px}.brand img{width:30px;height:30px}header .wrap{gap:8px}.lang button{padding:6px 9px}}
 .help svg{width:20px;height:20px;display:block}
 .lang{height:36px;align-items:stretch}
 .lang button{display:flex;align-items:center}
@@ -114,11 +133,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px}
   <a class="brand" href="./"><img src="icon.svg" alt="" id="adminLogo"><span>Pro<b>Centralize</b></span></a>
   <div class="sp"></div>
   <button class="install" id="installBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="installTxt">Pasang App</span></button>
+  <button class="help" id="histBtn" aria-label="Sejarah" title="Sejarah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4.5V9h4.5"/><path d="M12 7.5V12l3 2"/></svg></button>
   <a class="help" href="support/" aria-label="Bantuan" title="Bantuan"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.5c-4.97 0-9 3.36-9 7.5 0 2.13 1.07 4.05 2.8 5.42-.2 1.33-.84 2.6-1.86 3.53a.5.5 0 0 0 .38.86c2.02-.1 3.72-.8 4.97-1.86.86.2 1.77.3 2.71.3 4.97 0 9-3.36 9-7.5s-4.03-8.25-9-8.25z"/><circle cx="8" cy="11" r="1.35" fill="#0b1410"/><circle cx="12" cy="11" r="1.35" fill="#0b1410"/><circle cx="16" cy="11" r="1.35" fill="#0b1410"/></svg></a>
   <div class="lang"><button data-l="ms" class="on">BM</button><button data-l="en">EN</button></div>
 </div></header>
 
 <div class="ios" id="iosHelp"><div><b id="iosT">Pasang di iPhone</b><span id="iosP">Tekan butang Kongsi ⬆️ di Safari, kemudian pilih <b style="display:inline;font-size:inherit">Tambah ke Skrin Utama</b>.</span><button id="iosOk">OK</button></div></div>
+
+<div class="hist" id="hist"><div class="bx">
+  <div class="hd"><b id="histT">Sejarah</b><button id="histClear">Padam semua</button><button class="x" id="histX" aria-label="Tutup">✕</button></div>
+  <div class="ls" id="histLs"></div>
+</div></div>
 
 <main class="wrap"><div class="grid" id="grid"></div></main>
 
@@ -269,6 +294,63 @@ document.addEventListener("click", e=>{
 });
 $("#vBack").onclick = () => closeApp();
 $("#vClose").onclick = () => closeApp();
+
+/* ===== Sejarah: laman yang pernah dibuka (tiada ulangan, terbaru di atas) ===== */
+const HKEY = "pc_history", HMAX = 50;
+const hLoad = () => { try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch (e) { return []; } };
+const hSave = l => { try { localStorage.setItem(HKEY, JSON.stringify(l.slice(0, HMAX))); } catch (e) {} };
+function hAdd(id, kind, url){
+  if (!url) return;
+  const a = PC.APPS.find(x=>x.id===id) || {};
+  const l = hLoad().filter(h => h.url !== url);
+  l.unshift({ id, kind, url, name: a.name || id, t: Date.now() });
+  hSave(l);
+}
+document.addEventListener("click", e => {
+  const ad = e.target.closest("a.adbtn[data-ad]");
+  if (ad) { const a = PC.APPS.find(x=>x.id===ad.dataset.ad); if (a) hAdd(a.id, "ad", a.ad); return; }
+  const card = e.target.closest("a.app[data-track]");
+  if (card) { const a = PC.APPS.find(x=>x.id===card.dataset.track); if (a) hAdd(a.id, a.type === "apk" ? "apk" : "app", PC.link(a)); }
+}, true);
+function ago(t){
+  const m = Math.round((Date.now() - t) / 60000), en = lang === "en";
+  if (m < 1) return en ? "just now" : "baru tadi";
+  if (m < 60) return m + (en ? " min ago" : " minit lalu");
+  const h = Math.round(m / 60); if (h < 24) return h + (en ? " h ago" : " jam lalu");
+  const d = Math.round(h / 24); return d + (en ? " d ago" : " hari lalu");
+}
+function hRender(){
+  const l = hLoad();
+  $("#histT").textContent = lang === "en" ? "History" : "Sejarah";
+  $("#histClear").textContent = lang === "en" ? "Clear all" : "Padam semua";
+  $("#histClear").style.visibility = l.length ? "visible" : "hidden";
+  $("#histLs").innerHTML = l.length ? l.map((h, i) => {
+    const a = PC.APPS.find(x=>x.id===h.id);
+    const ic = a && a.img ? `<span class="ic" style="background-image:url('${esc(a.img)}')"></span>`
+      : `<span class="ic" style="background:linear-gradient(135deg,${a ? a.c1 : "#33443b"},${a ? a.c2 : "#13241c"})">${esc(a ? a.ini : "↗")}</span>`;
+    let host = ""; try { host = new URL(h.url, location.href).hostname.replace(/^www\./, ""); } catch (e) {}
+    const tag = h.kind === "ad" ? (lang === "en" ? " · Promo" : " · Iklan") : h.kind === "apk" ? " · APK" : "";
+    return `<div class="it" data-i="${i}" role="button">${ic}<span class="tx"><b>${esc((a ? a.name : h.name) + tag)}</b><small>${esc(host)} · ${ago(h.t)}</small></span><button class="del" data-del="${i}" aria-label="Padam">✕</button></div>`;
+  }).join("") : `<div class="empty">${lang === "en" ? "No history yet." : "Tiada sejarah lagi."}</div>`;
+}
+function hOpen(h){
+  $("#hist").classList.remove("show");
+  hAdd(h.id, h.kind, h.url);
+  const a = PC.APPS.find(x=>x.id===h.id);
+  if (h.kind === "ad" && a && a.ad === h.url) return openApp(a.id, true, true);
+  if (h.kind === "apk") return PC.apkGuide(h.url, a ? a.name : h.name);
+  if (a && a.frame === true && a.url === h.url) return openApp(a.id);
+  if (STANDALONE) location.href = h.url; else window.open(h.url, "_blank", "noopener");
+}
+$("#histBtn").onclick = () => { hRender(); $("#hist").classList.add("show"); };
+$("#histX").onclick = () => $("#hist").classList.remove("show");
+$("#hist").onclick = e => { if (e.target.id === "hist") $("#hist").classList.remove("show"); };
+$("#histClear").onclick = () => { hSave([]); hRender(); };
+$("#histLs").onclick = e => {
+  const d = e.target.closest("[data-del]");
+  if (d) { const l = hLoad(); l.splice(+d.dataset.del, 1); hSave(l); hRender(); return; }
+  const it = e.target.closest(".it"); if (it) hOpen(hLoad()[+it.dataset.i]);
+};
 $("#vReload").onclick = () => { const f = frames[current]; if (f) { f.src = f.dataset.src; } };
 /* Butang Back telefon: tutup app (bukan buka semula) */
 window.addEventListener("popstate", () => closeApp());
