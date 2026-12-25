@@ -84,5 +84,6 @@ $("bye").onclick = () => A.signOut(auth); $("again").onclick = load; $("q").onin
 document.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { show = b.dataset.f; if (data) draw(); });
 A.onAuthStateChanged(auth, (u) => { if (!u) { if (!$("msg").textContent) out(); else out($("msg").textContent); } else load(); });
 </script>
+<script src="/history.js" data-name="ProBaby Owner" data-icon="/iklan/probaby/logo.png" defer></script>
 </body>
 </html>

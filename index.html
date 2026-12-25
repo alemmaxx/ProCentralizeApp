@@ -326,7 +326,7 @@ function hRender(){
   $("#histClear").style.visibility = l.length ? "visible" : "hidden";
   $("#histLs").innerHTML = l.length ? l.map((h, i) => {
     const a = PC.APPS.find(x=>x.id===h.id);
-    const ic = a && a.img ? `<span class="ic" style="background-image:url('${esc(a.img)}')"></span>`
+    const ic = !a && h.icon ? `<span class="ic" style="background-image:url('${esc(h.icon)}')"></span>` : a && a.img ? `<span class="ic" style="background-image:url('${esc(a.img)}')"></span>`
       : `<span class="ic" style="background:linear-gradient(135deg,${a ? a.c1 : "#33443b"},${a ? a.c2 : "#13241c"})">${esc(a ? a.ini : "↗")}</span>`;
     let host = ""; try { host = new URL(h.url, location.href).hostname.replace(/^www\./, ""); } catch (e) {}
     const tag = h.kind === "ad" ? (lang === "en" ? " · Promo" : " · Iklan") : h.kind === "apk" ? " · APK" : "";
@@ -335,6 +335,7 @@ function hRender(){
 }
 function hOpen(h){
   $("#hist").classList.remove("show");
+  if (h.kind === "page") { location.href = h.url; return; }   // halaman itu rekod dirinya sendiri
   hAdd(h.id, h.kind, h.url);
   const a = PC.APPS.find(x=>x.id===h.id);
   if (h.kind === "ad" && a && a.ad === h.url) return openApp(a.id, true, true);
