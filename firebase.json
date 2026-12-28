@@ -73,6 +73,7 @@
         "source": "/.well-known/assetlinks.json",
         "destination": "/wellknown/assetlinks.json"
       }
-    ]
+    ],
+    "appAssociation": "NONE"
   }
 }
