@@ -53,6 +53,11 @@
     ],
     "redirects": [
       {
+        "source": "/sumbangan/promyday",
+        "destination": "https://toyyibpay.com/dnylmce7",
+        "type": 302
+      },
+      {
         "source": "/derma/promyday",
         "destination": "https://toyyibpay.com/dnylmce7",
         "type": 302
