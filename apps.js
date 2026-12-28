@@ -44,6 +44,20 @@
       plan: "", price: 0, note: "", ms: "Rakam skrin telefon dengan suara jelas.", en: "Record your phone screen with clear sound." }
   ];
 
+  /* App baharu yang ditambah dari kod. Masuk sendiri ke senarai yang disimpan SEBELUM tarikh `since`.
+     Selepas admin tekan Simpan, senarai admin yang dipakai (boleh ubah, sorok atau susun macam biasa). */
+  var NEW = [
+    { since: "2026-12-28T08:41:58Z", id: "promyday", name: "ProMyDay", cat: "life", type: "apk", url: "", apk: "https://procentralizeapp.web.app/apk/ProMyDay",
+      ad: "https://procentralizeapp.web.app/iklan/promyday/", img: "https://procentralizeapp.web.app/iklan/promyday/logo.png",
+      plan: "free", price: 0, note: "", ms: "Urusan keluarga, alarm, solat dan bil dalam satu app.", en: "Family tasks, alarms, prayers and bills in one app.", c1: "#0f5cb8", c2: "#3f9a78" }
+  ];
+  function withNew(list, updatedAt) {
+    var t = Date.parse(updatedAt || "") || 0;
+    return list.concat(NEW.filter(function (n) {
+      return t < Date.parse(n.since) && !list.some(function (a) { return a.id === n.id || String(a.name).toLowerCase() === n.name.toLowerCase(); });
+    }).map(function (n) { var o = Object.assign({}, n); delete o.since; return o; }));
+  }
+
   var APPS = [];
   function setList(list) {
     APPS.length = 0;
@@ -100,7 +114,7 @@
       if (res.ok) {
         var json = await res.json();
         var list = json.fields && json.fields.list ? val(json.fields.list) : null;
-        if (list && list.length) { remember(list); return setList(list); }
+        if (list && list.length) { list = withNew(list, val(json.fields.updatedAt)); remember(list); return setList(list); }
       }
     } catch (e) { /* guna DEFAULTS */ }
     return APPS;
@@ -224,6 +238,6 @@
   setList(null);
   cached();
   window.PC = { FIREBASE: FIREBASE, DOC_PATH: DOC_PATH, ADMIN_EMAIL: ADMIN_EMAIL, CATS: CATS, COLORS: COLORS,
-    DEFAULTS: DEFAULTS, APPS: APPS, load: load, setList: setList, priceLabel: priceLabel, link: link,
+    DEFAULTS: DEFAULTS, APPS: APPS, load: load, setList: setList, withNew: withNew, priceLabel: priceLabel, link: link,
     initials: initials, openAdmin: openAdmin, remember: remember, apkGuide: apkGuide, track: track, dayKey: dayKey };
 })();

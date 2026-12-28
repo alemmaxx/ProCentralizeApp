@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ProCentralize</title>
-<meta name="description" content="ProMultiCam, ProKuiz+, ProKuiz School, ProSewa, ProAttendance dan ProScreenRecord.">
+<meta name="description" content="ProMultiCam, ProKuiz+, ProKuiz School, ProSewa, ProAttendance, ProScreenRecord dan ProMyDay.">
 <meta name="theme-color" content="#0b1410">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -77,23 +77,32 @@ button.help{cursor:pointer;padding:0}
 .lang button.on{background:var(--gold);color:#1a1405}
 
 main.wrap{padding-top:48px;padding-bottom:70px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:40px 28px;justify-items:center}
-.tile{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:260px}
+/* Susunan: --c = bilangan lajur. Makin banyak app, makin kecil ikon (kelas m / s dari render()). Baris akhir sentiasa di tengah. */
+.grid{--c:4;--gx:28px;--logo:200px;display:flex;flex-wrap:wrap;justify-content:center;gap:40px var(--gx)}
+.tile{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none;width:calc((100% - var(--gx)*(var(--c) - 1))/var(--c) - .1px)}
+.tile .adbtn{margin-top:auto}
+.grid.m{--c:5;--gx:20px;--logo:148px;row-gap:34px}
+.grid.s{--c:7;--gx:14px;--logo:104px;row-gap:26px}
+.grid.m .app,.grid.s .app{gap:10px}
+.grid.m .name{font-size:16px}.grid.s .name{font-size:14px}
+.grid.m .logo{font-size:46px}.grid.s .logo{font-size:34px}
+.grid.m .note,.grid.s .note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35}
+@media(max-width:900px){.grid{--c:3}.grid.m{--c:4}.grid.s{--c:5}}
 .adbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:800;color:var(--gold2);border:1.5px solid rgba(212,175,55,.45);background:rgba(212,175,55,.08)}
 .adbtn:active{transform:scale(.96)}
 .adbtn svg{width:13px;height:13px}
 .app{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;width:100%;max-width:260px;transition:transform .2s}
 .app:hover{transform:translateY(-4px)}
 .app:active{transform:scale(.97)}
-.logo{width:min(200px,100%);aspect-ratio:1;border-radius:24%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(44px,9vw,72px);letter-spacing:-2px;
+.logo{width:min(var(--logo),100%);aspect-ratio:1;border-radius:24%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(44px,9vw,72px);letter-spacing:-2px;
   background-size:cover;background-position:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 24px 44px -18px rgba(0,0,0,.8);position:relative;overflow:hidden}
 .logo::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 60% at 30% 0%,rgba(255,255,255,.22),transparent 60%)}
-.logo.pic{background:none;box-shadow:none;overflow:visible;border-radius:0}
+.logo.pic{background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 18px 34px -16px rgba(0,0,0,.8)}
 .logo.pic::after{display:none}
-.logo.pic img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55))}
+.logo.pic img{width:100%;height:100%;object-fit:contain;display:block}
 .name{font-size:19px;font-weight:800;letter-spacing:-.3px}
 .meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;min-height:24px}
-.price{font-size:12.5px;font-weight:800;padding:4px 11px;border-radius:999px;background:var(--gold);color:#1a1405}
+.price{white-space:nowrap;font-size:12.5px;font-weight:800;padding:4px 11px;border-radius:999px;background:var(--gold);color:#1a1405}
 .price.free{background:rgba(47,168,106,.2);color:#6fe0a3}
 .apk{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(96,140,255,.16);color:#a9bfff}
 .note{font-size:12.5px;color:var(--dim);font-weight:600}
@@ -105,10 +114,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px}
 @media(max-width:560px){
   main.wrap{padding-top:30px;padding-bottom:50px}
   .wrap{padding:0 16px}
-  .grid{grid-template-columns:repeat(2,1fr);gap:30px 16px}
+  .grid{--c:2;--gx:16px;row-gap:30px}
   .name{font-size:16px}
   .logo{border-radius:26%}
+  .grid.m{--c:3;--gx:10px;--logo:92px;row-gap:26px}
+  .grid.s{--c:3;--gx:10px;--logo:72px;row-gap:20px}
+  .grid.m .name,.grid.s .name{font-size:13px;letter-spacing:-.4px}
+  .grid.m .app,.grid.s .app{gap:8px}
+  .grid.m .logo{font-size:32px}.grid.s .logo{font-size:26px}
+  .grid.m .meta,.grid.s .meta{gap:4px;min-height:0}
+  .grid.m .price,.grid.s .price,.grid.m .apk,.grid.s .apk{font-size:11px;padding:3px 8px}
+  .grid.s .note{display:none}
+  .grid.m .price,.grid.s .price{letter-spacing:-.2px;padding:3px 7px}
+  .grid.m .adbtn,.grid.s .adbtn{font-size:12px;padding:8px 12px}
 }
+
+@media(max-width:375px){.grid.m,.grid.s{--gx:6px}.grid.m .name,.grid.s .name{font-size:12px}}
 
 /* ===== Paparan app dalam ProCentralize ===== */
 .viewer{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;background:var(--bg)}
@@ -204,7 +225,9 @@ function render(){
   $("#installTxt").textContent = lang==="en" ? "Install App" : "Pasang App";
   $("#iosT").textContent = lang==="en" ? "Install on iPhone" : "Pasang di iPhone";
   $("#iosP").innerHTML = lang==="en" ? 'Tap the Share button ⬆️ in Safari, then choose <b style="display:inline;font-size:inherit">Add to Home Screen</b>.' : 'Tekan butang Kongsi ⬆️ di Safari, kemudian pilih <b style="display:inline;font-size:inherit">Tambah ke Skrin Utama</b>.';
-  const html = PC.APPS.filter(a=>a.show!==false).map(a=>{
+  const shown = PC.APPS.filter(a=>a.show!==false);
+  $("#grid").className = "grid" + (shown.length > 15 ? " s" : shown.length > 6 ? " m" : "");
+  const html = shown.map(a=>{
     const url = PC.link(a);
     const attr = url ? `href="${esc(url)}"` + (a.type==="apk" ? ` data-apk="${esc(a.name)}"` : (a.frame===true ? ` data-open="${esc(a.id)}"` : (STANDALONE ? "" : ` target="_blank" rel="noopener"`))) : "";
     const logo = a.img

@@ -151,7 +151,8 @@ async function showPanel() {
   try {
     const snap = await F.getDoc(ref);
     const l = snap.exists() ? snap.data().list : null;
-    PC.setList(l && l.length ? l : null);
+    const u = snap.exists() && snap.data().updatedAt;
+    PC.setList(l && l.length ? PC.withNew(l, u && u.toDate ? u.toDate().toISOString() : "") : null);
   } catch (e) { /* guna data semasa */ }
   list = PC.APPS.map(a => ({ ...a }));
   dirty = false;
