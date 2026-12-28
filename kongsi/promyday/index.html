@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Info untuk awak dalam ProMyDay</title>
+<meta property="og:title" content="Info untuk awak dalam ProMyDay">
+<meta property="og:description" content="Tekan untuk masukkan terus dalam app.">
+<meta property="og:image" content="https://procentralizeapp.web.app/iklan/promyday/logo.png">
+<meta name="theme-color" content="#0F5CB8">
+<link rel="icon" href="/iklan/promyday/logo.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:linear-gradient(170deg,#0f5cb8,#3f97dd);color:#fff;font:500 18px/1.5 system-ui,sans-serif;padding:24px}
+main{width:100%;max-width:400px;text-align:center}
+img{width:104px;height:104px;border-radius:26px}
+h1{font-size:28px;line-height:1.2;margin:20px 0 8px;text-wrap:balance}
+p{margin:0 0 24px}
+a{display:block;min-height:58px;padding:15px;border-radius:18px;font-weight:700;font-size:19px;text-decoration:none;margin-top:12px}
+.a{background:#ffd34d;color:#16181d}.b{background:#ffffff2b;color:#fff}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+small{display:block;margin-top:24px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<img src="/iklan/promyday/logo.png" alt="" width="104" height="104">
+<h1 id="t">Ada info untuk awak</h1>
+<p id="p">Buka dalam ProMyDay dan pilih info yang nak disimpan.</p>
+<a class="a" id="o" href="/iklan/promyday/">Buka dalam ProMyDay</a>
+<a class="b" href="/apk/ProMyDay">Belum ada app? Muat turun</a>
+<small>Lepas pasang app, tekan link ini sekali lagi.<br>Info dalam link tak disimpan di laman ini.</small>
+</main>
+<script>
+/* info berada selepas tanda # dan tak dihantar ke pelayan */
+var d=location.hash.slice(1);
+if(/^[01][\w-]{4,20000}$/.test(d))document.getElementById("o").href="promyday://kongsi/#"+d;
+else{document.getElementById("t").textContent="Link tak lengkap";document.getElementById("p").textContent="Minta link itu dihantar sekali lagi.";document.getElementById("o").hidden=true;document.getElementById("o").style.display="none"}
+</script>
+</body>
+</html>

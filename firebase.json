@@ -67,6 +67,12 @@
         "destination": "https://github.com/alemmaxx/:app/releases/latest",
         "type": 302
       }
+    ],
+    "rewrites": [
+      {
+        "source": "/.well-known/assetlinks.json",
+        "destination": "/wellknown/assetlinks.json"
+      }
     ]
   }
 }
