@@ -31,7 +31,7 @@ input::placeholder{color:var(--soft)}
 li{list-style:none;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px}ul{padding:0}
 .r{display:flex;gap:10px;align-items:baseline}.r b{flex:1;min-width:0;overflow-wrap:anywhere}
 .ok{color:var(--mint)}.no{color:var(--soft)}
-small{color:var(--soft);font-size:14px}
+small{color:var(--soft);font-size:14px}small.ok{color:var(--mint)}
 .code{margin-top:6px;background:var(--card2);min-height:40px;font-size:14px}
 [hidden]{display:none!important}
 </style>
@@ -66,6 +66,7 @@ function draw() {
   $("list").replaceChildren(...rows.map((o) => {
     const li = el("li"), r = el("div", "r"), paid = o.status === "paid"; r.append(el("b", "", o.email || "–"), el("span", paid ? "ok" : "no", paid ? "RM" + o.amount : "Belum bayar"));
     li.append(r, el("small", "", day(paid ? o.paidAt || o.at : o.at) + (paid ? ` · ${o.phones}/${data.max} telefon` : "")));
+    li.append(el("br"), el("small", o.agreedAt ? "ok" : "", o.agreedAt ? `✓ Setuju terma: ${day(o.agreedAt)} · v${o.terms}` : "Setuju terma: tiada rekod"));
     if (paid) { const b = el("button", "code", "Tunjuk Kod Pro"); b.onclick = () => { b.textContent = b.textContent === o.code ? "Tunjuk Kod Pro" : o.code; }; li.append(el("br"), b); }
     return li; }));
   $("none").textContent = rows.length ? (data.total > data.orders.length ? `${data.orders.length} pesanan terbaru sahaja` : "") : "Tiada lagi";
