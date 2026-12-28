@@ -27,7 +27,8 @@ for (const r of repos) {
 
 // firebase.json: pautan khusus dahulu, kemudian sandaran umum
 const fb = JSON.parse(fs.readFileSync("firebase.json", "utf8"));
-const redirects = [];
+// pautan lain (cth /derma/...) ditulis dengan tangan dalam firebase.json dan mesti kekal
+const redirects = (fb.hosting.redirects || []).filter((r) => !String(r.source).startsWith("/apk/"));
 for (const [name, v] of Object.entries(map)) {
   for (const src of new Set([name, name.toLowerCase()])) {
     redirects.push({ source: `/apk/${src}`, destination: v.url, type: 302 });
