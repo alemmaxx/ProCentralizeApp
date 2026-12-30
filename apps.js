@@ -49,7 +49,7 @@
   var NEW = [
     { since: "2026-12-28T08:41:58Z", id: "promyday", name: "ProMyDay", cat: "life", type: "apk", url: "", apk: "https://procentralizeapp.web.app/apk/ProMyDay",
       ad: "https://procentralizeapp.web.app/iklan/promyday/", img: "https://procentralizeapp.web.app/iklan/promyday/logo.png",
-      plan: "free", price: 0, note: "", ms: "Urusan keluarga, alarm, solat dan bil dalam satu app.", en: "Family tasks, alarms, prayers and bills in one app.", c1: "#0f5cb8", c2: "#3f9a78" }
+      plan: "free", price: 0, note: "", ms: "Urusan keluarga, alarm, solat, stok rumah dan bil dalam satu app.", en: "Family tasks, alarms, prayers, home stock and bills in one app.", c1: "#0f5cb8", c2: "#3f9a78" }
   ];
   function withNew(list, updatedAt) {
     var t = Date.parse(updatedAt || "") || 0;

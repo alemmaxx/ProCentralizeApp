@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ProMyDay: semua urusan keluarga dalam satu app</title>
-<meta name="description" content="Urusan, alarm, solat, bil dan belanja. Set sekali, ulang sendiri.">
+<meta name="description" content="Urusan, alarm, solat, stok rumah, bil dan kenangan. Suami isteri boleh kongsi satu senarai.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://procentralizeapp.web.app/iklan/promyday/">
 <meta property="og:title" content="ProMyDay: semua urusan keluarga dalam satu app">
-<meta property="og:description" content="Urusan, alarm, solat, bil dan belanja. Set sekali, ulang sendiri.">
-<meta property="og:image" content="https://procentralizeapp.web.app/iklan/promyday/og.jpg">
+<meta property="og:description" content="Urusan, alarm, solat, stok rumah, bil dan kenangan. Suami isteri boleh kongsi satu senarai.">
+<meta property="og:image" content="https://procentralizeapp.web.app/iklan/promyday/og2.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F5CB8">
@@ -37,7 +37,7 @@ h2{font-size:34px;line-height:1.12;letter-spacing:-.02em;margin:60px 0 18px;font
 .fam div{border-radius:24px;padding:20px;color:#fff;min-height:124px;display:flex;flex-direction:column;justify-content:space-between}
 .fam b{font-size:23px;font-weight:700}.fam span{font-size:16px;line-height:1.3}
 .fam div:last-child:nth-child(odd){grid-column:1/-1;min-height:0;gap:10px}
-.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 18px}.duo{display:grid;gap:26px;margin-top:60px;background:#0b5c46;color:#fff;border-radius:32px;padding:34px 26px 0;overflow:hidden}.duo h2{margin:0 0 12px}.duo p{margin:0 0 18px;font-size:20px;line-height:1.4}.duo ol{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:10px}.duo li{counter-increment:n;display:flex;gap:12px;align-items:center;font-weight:600}.duo li:before{content:counter(n);flex:none;width:34px;height:34px;border-radius:50%;background:#ffd34d;color:#16181d;display:grid;place-items:center;font-weight:700}.priv{margin:28px 0 0;padding:20px;border-radius:24px;background:#eef4fb;font-weight:600}
 figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:28px;border:2px solid #e6e4df}
 figcaption{padding:12px 2px 0;font-weight:600}
 .has{margin:0;padding:0;list-style:none;display:grid;gap:0 32px}.has li{border-top:2px solid #e6e4df;padding:14px 0;font-size:19px;font-weight:600}.has small{display:block;font-size:16px;font-weight:500;color:#5b5e66}
@@ -45,8 +45,8 @@ figcaption{padding:12px 2px 0;font-weight:600}
 .bar{position:fixed;z-index:5;left:0;right:0;bottom:0;background:#16181d;padding:14px 22px calc(14px + env(safe-area-inset-bottom))}
 .bar a{display:block;max-width:520px;margin:0 auto;background:#ffd34d;color:#16181d;text-align:center;text-decoration:none;font-weight:700;font-size:20px;padding:16px;border-radius:20px}
 .bar a:hover{background:#ffdf7d}a:focus-visible,button:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}
-@media(min-width:800px){.top{grid-template-columns:1.150fr 1fr;align-items:end;gap:40px}.top>div:first-child{padding-bottom:190px}.fam{grid-template-columns:repeat(5,1fr)}.fam div:last-child:nth-child(odd){grid-column:auto;min-height:150px}.has{grid-template-columns:1fr 1fr}}
-@media(max-width:620px){.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;padding:0 22px 8px}.shots figure{flex:0 0 70%;scroll-snap-align:center}}
+@media(min-width:800px){.duo{grid-template-columns:1fr 1fr;align-items:center;padding:0 40px 0 48px}.duo .phone{margin-top:44px}.top{grid-template-columns:1.150fr 1fr;align-items:end;gap:40px}.top>div:first-child{padding-bottom:190px}.fam{grid-template-columns:repeat(5,1fr)}.fam div:last-child:nth-child(odd){grid-column:auto;min-height:150px}.has{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;padding:0 22px 8px}.shots figure{flex:0 0 66%;scroll-snap-align:center}}
 </style>
 </head>
 <body>
@@ -62,21 +62,35 @@ figcaption{padding:12px 2px 0;font-weight:600}
 <main class="w">
 <h2 data-en="Everyone has a tab">Setiap orang ada tab sendiri</h2>
 <div class="fam"><div style="background:#2459e0"><b data-en="Me">Saya</b><span data-en="Car, documents, health">Kereta, dokumen, kesihatan</span></div><div style="background:#cf2560"><b data-en="Wife">Isteri</b><span data-en="Birthday, clinic, allowance">Hari jadi, klinik, nafkah</span></div><div style="background:#c4460a"><b data-en="Kids">Anak</b><span data-en="School, fees, activities">Sekolah, yuran, aktiviti</span></div><div style="background:#6238cf"><b data-en="Work">Kerja</b><span data-en="Meetings, claims, leave">Mesyuarat, tuntutan, cuti</span></div><div style="background:#0a6f82"><b data-en="Others">Lain-lain</b><span data-en="Feasts, parents, travel">Kenduri, mak ayah, jalan</span></div></div>
-<h2 data-en="Set once. It repeats by itself.">Set sekali. Ulang sendiri.</h2>
-<div class="shots">
-<figure><img src="utama.jpg" alt="Skrin utama ProMyDay" loading="lazy"><figcaption data-en="Everything today on one screen">Semua hari ini dalam satu skrin</figcaption></figure>
-<figure><img src="rutin.jpg" alt="Skrin rutin ProMyDay" loading="lazy"><figcaption data-en="Ready alarms, just turn them on">Alarm siap, hidupkan sahaja</figcaption></figure>
-<figure><img src="anak.jpg" alt="Skrin anak ProMyDay" loading="lazy"><figcaption data-en="School alarms stop during holidays">Alarm sekolah berhenti masa cuti</figcaption></figure>
+<section class="duo"><div><h2 data-en="Husband and wife, one list">Suami isteri, satu senarai</h2>
+<p data-en="Milk running low? Tap once and it goes to the shopping list on both phones.">Susu nak habis? Tekan sekali, terus masuk senarai beli di dua telefon.</p>
+<ol><li data-en="Add your partner's ID">Tambah ID pasangan</li><li data-en="Tap Link">Tekan Sambung</li><li data-en="Both of you can add and change">Dua-dua boleh tambah dan ubah</li></ol></div>
+<div class="phone"><img src="stok.jpg" alt="Skrin Stok Rumah yang bersambung dengan pasangan" loading="lazy"></div></section>
+<h2 data-en="A look inside">Tengok dalam app</h2>
+<div class="shots" tabindex="0" role="region" aria-label="Gambar app">
+<figure><img src="utama.jpg" alt="Skrin utama" width="780" height="1688" loading="lazy"><figcaption data-en="Everything today on one screen">Semua hari ini dalam satu skrin</figcaption></figure>
+<figure><img src="alarm.jpg" alt="Skrin alarm" width="780" height="1688" loading="lazy"><figcaption data-en="Each alarm has its own picture">Setiap alarm ada gambar sendiri</figcaption></figure>
+<figure><img src="kenangan.jpg" alt="Skrin Kenangan" width="780" height="1688" loading="lazy"><figcaption data-en="Photo albums kept in the phone">Album gambar dalam telefon</figcaption></figure>
+<figure><img src="sirah.jpg" alt="Skrin Sirah dan Sunah" width="780" height="1688" loading="lazy"><figcaption data-en="25 prophets and 174 sunnah">25 nabi dan 174 sunah</figcaption></figure>
+<figure><img src="senam.jpg" alt="Skrin Senaman" width="780" height="1688" loading="lazy"><figcaption data-en="Exercises with steps and video">Senaman dengan langkah dan video</figcaption></figure>
+<figure><img src="lagi.jpg" alt="Skrin semua tab" width="780" height="1688" loading="lazy"><figcaption data-en="Pick the 8 tabs you want in front">Pilih 8 tab untuk muka depan</figcaption></figure>
 </div>
 <h2 data-en="Also inside">Ada juga</h2>
 <ul class="has">
 <li><span data-en="Prayer times for all Malaysia">Waktu solat seluruh Malaysia</span><small data-en="60 zones, works without internet">60 zon, tanpa internet</small></li>
-<li><span data-en="Bills and spending">Bil dan belanja</span><small data-en="Pay a bill, your spending updates">Tanda bayar, terus masuk belanja</small></li>
+<li><span data-en="Bills, spending and balance">Bil, belanja dan baki</span><small data-en="Pay a bill, your balance updates">Tanda bayar, baki terus dikira</small></li>
+<li><span data-en="Road tax, licence, IC">Roadtax, lesen, IC</span><small data-en="Front and back in one place, can be locked">Depan dan belakang, boleh dikunci</small></li>
+<li><span data-en="Send to family">Hantar kepada keluarga</span><small data-en="Send photos and info with an ID">Gambar dan info guna ID</small></li>
+<li><span data-en="Share albums over WiFi">Kongsi album guna WiFi</span><small data-en="Scan a QR, no internet needed">Scan QR, tanpa internet</small></li>
+<li><span data-en="Make-up fasts">Ganti puasa</span><small data-en="See how many days are left">Nampak baki hari</small></li>
+<li><span data-en="Insurance, debts and assets">Insurans, hutang dan harta</span><small data-en="Keep the PDF and photos too">Simpan PDF dan gambar sekali</small></li>
 <li><span data-en="Password vault">Simpanan password</span><small data-en="Locked, open with a fingerprint">Berkunci, buka dengan cap jari</small></li>
+<li><span data-en="What to eat? Where to go?">Makan apa? Keluar ke mana?</span><small data-en="Spin and let the app pick">Pusing, app pilihkan</small></li>
+<li><span data-en="Your own alarm song">Lagu alarm sendiri</span><small data-en="Use an MP3 from your phone">Guna MP3 dalam telefon</small></li>
 <li><span data-en="Scan a paper note">Ambil gambar nota</span><small data-en="No need to type everything">Tak perlu taip semua</small></li>
-<li><span data-en="Emergency card">Kad kecemasan</span><small data-en="Blood type, allergies, phone numbers">Jenis darah, alahan, nombor telefon</small></li>
 <li><span data-en="Home screen widget">Widget skrin utama</span><small data-en="Tick tasks without opening the app">Tanda siap tanpa buka app</small></li>
 </ul>
+<p class="priv" data-en="Your information stays in your phone. Whatever you send is locked, and only the receiver can open it.">Maklumat awak kekal dalam telefon. Apa yang awak hantar dikunci, hanya penerima boleh buka.</p>
 <p class="small" data-en="For Android 8 and newer. The pictures use sample data. Keep your main password safe: it cannot be recovered.">Untuk Android 8 ke atas. Gambar menggunakan data contoh. Simpan password utama dengan baik, sebab ia tak boleh dipulihkan.</p>
 </main>
 <div class="bar"><a href="/apk/ProMyDay" data-apk="ProMyDay" data-en="Download free">Muat turun percuma</a></div>
