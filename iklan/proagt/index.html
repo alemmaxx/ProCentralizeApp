@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ProAGT: report gas siap di site</title>
+<meta name="description" content="Kira purging, rekod bacaan gas, ambil gambar, sign dan hantar report PDF dari phone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://procentralizeapp.web.app/iklan/proagt/">
+<meta property="og:title" content="ProAGT: report gas siap di site">
+<meta property="og:description" content="Kira purging, rekod bacaan gas, ambil gambar, sign dan hantar report PDF dari phone.">
+<meta property="og:image" content="https://procentralizeapp.web.app/iklan/proagt/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12414d">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#16181b;font:500 18px/1.5 Barlow,system-ui,sans-serif;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.w{max-width:1040px;margin:0 auto;padding:0 22px}
+h1,h2,h3,.jam{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;margin:0}
+.hero{background:linear-gradient(180deg,#12414d 0 38%,#12414d00 74%),#cfe2e4 url(latar.svg) 50% 40%/cover;color:#fff;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:18px 0;font:700 24px "Barlow Semi Condensed",Barlow,sans-serif}
+header img{border-radius:11px;box-shadow:0 0 0 2px #ffffff40}
+.lang{margin-left:auto;display:flex;background:#12414d;border:1.5px solid #ffffff80;border-radius:10px;overflow:hidden}
+.lang button{border:0;background:none;color:#fff;font:600 16px Barlow,sans-serif;min-width:48px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:#12414d}
+.top{display:grid;gap:28px;padding:18px 0 0}
+h1{font-size:clamp(46px,12vw,78px);line-height:1;text-wrap:balance;margin-bottom:14px}
+.lead{font-size:21px;line-height:1.4;margin:0;max-width:23em}
+.phone{justify-self:center;width:min(290px,74vw);height:500px;overflow:hidden;border:8px solid #16181b;border-bottom:0;border-radius:38px 38px 0 0;background:#12414d}
+.phone img{display:block;width:100%;height:auto}
+.kira{background:#d9a441;color:#16181b}.kira .w{padding-block:30px;display:grid;gap:6px 40px}
+.jam{font-size:clamp(64px,19vw,120px);line-height:.95}.kira p{margin:0;font-size:20px;line-height:1.35;max-width:24em}
+h2{font-size:clamp(34px,8vw,48px);line-height:1.05;margin:64px 0 22px;text-wrap:balance}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:22px;border:2px solid #d5dedf}
+figcaption{padding:12px 2px 0}h3{font-size:24px;line-height:1.15}figcaption p{margin:4px 0 0;line-height:1.35;color:#4d555a}
+.data{background:#12414d;color:#fff;margin-top:64px}.data .w{padding-block:44px}.data h2{margin:0 0 18px}
+ul{margin:0;padding:0;list-style:none;display:grid;gap:0 40px}li{border-top:1.5px solid #ffffff4d;padding:14px 0}li b{display:block;font-weight:600;font-size:20px}li span{color:#cfe2e4;font-size:17px}
+.nota{font-size:16px;color:#4d555a;margin:36px 0}
+.bar{position:fixed;z-index:5;inset:auto 0 0;background:#fff;border-top:1.5px solid #d5dedf;padding:12px 22px calc(12px + env(safe-area-inset-bottom))}
+.bar a{display:block;max-width:520px;margin:0 auto;background:#12414d;color:#fff;text-align:center;text-decoration:none;font-weight:600;font-size:20px;padding:15px;border-radius:12px}
+.bar a:hover{background:#1c5a69}a:focus-visible,button:focus-visible{outline:3px solid #d9a441;outline-offset:3px}
+@media(min-width:800px){.hero{background:linear-gradient(90deg,#12414d 30%,#12414d00 85%),#cfe2e4 url(latar.svg) 50% 40%/cover}.top{grid-template-columns:1.2fr 1fr;align-items:center}.phone{align-self:end}.kira .w{grid-template-columns:auto 1fr;align-items:center}ul{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;padding:0 22px 8px}.shots figure{flex:0 0 74%;scroll-snap-align:center}}
+</style>
+</head>
+<body>
+<section class="hero"><div class="w">
+<header><img src="logo.png" alt="" width="44" height="44">ProAGT
+<div class="lang"><button type="button" data-l="ms" aria-pressed="true">BM</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></header>
+<div class="top"><div><h1 data-en="Gas report done on site.">Report gas siap di site.</h1>
+<p class="lead" data-en="For AGTs working with confined spaces. Calculate, test, take photos, sign and send the PDF.">Untuk AGT kerja ruang terkurung. Kira, uji, ambil gambar, sign dan hantar PDF.</p></div>
+<div class="phone"><img src="kira.jpg" width="780" height="1688" alt="Kiraan purging dalam ProAGT"></div></div>
+</div></section>
+<section class="kira"><div class="w"><div class="jam" data-en="12 min">12 minit</div>
+<p data-en="Minimum purging for a 3 × 2 × 2.5 m chamber with a 600 m³/h blower. Enter V and Q, the time appears.">Purging minimum untuk chamber 3 × 2 × 2.5 m dengan blower 600 m³/jam. Isi V dan Q, masa terus keluar.</p></div></section>
+<main class="w">
+<h2 data-en="From gas test to payment">Dari uji gas sampai bayaran</h2>
+<div class="shots">
+<figure><img src="gas.jpg" width="780" height="1688" alt="Bacaan gas ProAGT" loading="lazy"><figcaption><h3 data-en="Over the limit turns red">Luar had jadi merah</h3><p data-en="O2, LEL, CO and H2S at top, middle and bottom.">O2, LEL, CO dan H2S di atas, tengah dan bawah.</p></figcaption></figure>
+<figure><img src="report.jpg" width="780" height="1688" alt="Report PDF ProAGT" loading="lazy"><figcaption><h3 data-en="Report builds itself">Report tersusun sendiri</h3><p data-en="Photos and signatures from AGT, client and witness go straight in.">Gambar dan sign AGT, client dan witness terus masuk.</p></figcaption></figure>
+<figure><img src="senarai.jpg" width="780" height="1688" alt="Senarai kerja ProAGT" loading="lazy"><figcaption><h3 data-en="See who hasn't paid">Nampak siapa belum bayar</h3><p data-en="Invoice, receipt and payment status for every job.">Invoice, resit dan status bayaran setiap kerja.</p></figcaption></figure>
+</div>
+</main>
+<section class="data"><div class="w">
+<h2 data-en="Your data stays on your phone">Data kekal dalam phone anda</h2>
+<ul>
+<li><b data-en="Works without internet">Jalan tanpa internet</b><span data-en="Internet is only for app updates">Internet hanya untuk update app</span></li>
+<li><b data-en="Fingerprint or password lock">Kunci cap jari atau kata laluan</b><span data-en="No account to register">Tak perlu daftar akaun</span></li>
+<li><b data-en="Same place, no retyping">Tempat sama, tak perlu taip lagi</b><span data-en="Pick an old site and carry on">Pilih site lama, terus sambung</span></li>
+<li><b data-en="BM and English reports">Report BM dan English</b><span data-en="Share the PDF to WhatsApp">Kongsi PDF ke WhatsApp</span></li>
+</ul></div></section>
+<div class="w"><p class="nota" data-en="For Android 8 and newer. Pictures use sample data. Purging time is an estimate: enter only when gas readings and the permit allow it.">Untuk Android 8 ke atas. Gambar guna data contoh. Masa purging ialah anggaran: masuk hanya bila bacaan gas dan permit membenarkan.</p></div>
+<div class="bar"><a href="/apk/ProAGT" data-apk="ProAGT" data-en="Download the app">Muat turun app</a></div>
+<script>
+(function(){
+var el=document.querySelectorAll('[data-en]');el.forEach(function(e){e.dataset.ms=e.textContent});
+function set(l){document.documentElement.lang=l;el.forEach(function(e){e.textContent=e.dataset[l]});document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===l)})}
+document.querySelectorAll('.lang button').forEach(function(b){b.onclick=function(){set(b.dataset.l)}});
+if(new URLSearchParams(location.search).get('lang')==='en')set('en');
+})();
+</script>
+<script src="/apps.js" defer></script>
+<script src="/history.js" data-name="ProAGT · Iklan" data-icon="/iklan/proagt/logo.png" defer></script>
+</body>
+</html>
