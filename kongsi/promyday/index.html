@@ -36,7 +36,7 @@ small{display:block;margin-top:24px;font-size:15px}
 <script>
 /* info berada selepas tanda # dan tak dihantar ke pelayan */
 var d=location.hash.slice(1);
-if(/^[01][\w-]{4,20000}$/.test(d))document.getElementById("o").href="promyday://kongsi/#"+d;
+if(/^[012][\w-]{4,20000}$/.test(d))document.getElementById("o").href="promyday://kongsi/#"+d;
 else{document.getElementById("t").textContent="Link tak lengkap";document.getElementById("p").textContent="Minta link itu dihantar sekali lagi.";document.getElementById("o").hidden=true;document.getElementById("o").style.display="none"}
 </script>
 </body>
