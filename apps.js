@@ -63,7 +63,7 @@
     APPS.length = 0;
     (list || DEFAULTS).forEach(function (a, i) {
       var c = COLORS[i % COLORS.length];
-      APPS.push(Object.assign({ show: true, frame: false, ad: "", img: "", apk: "", apkName: "", c1: c[0], c2: c[1] }, a, {
+      APPS.push(Object.assign({ show: true, frame: false, ad: "", img: "", apk: "", apkName: "", apkLabel: "", apks: [], c1: c[0], c2: c[1] }, a, {
         ini: initials(a.name), c1: a.c1 || c[0], c2: a.c2 || c[1]
       }));
     });
@@ -129,14 +129,14 @@
 
   /* ===== Panduan pasang APK (pop-up) ===== */
   var G = {
-    ms: { t: "Cara pasang", note: "Untuk telefon Android sahaja.", dl: "Muat turun APK", close: "Tutup", ver: "Versi terkini",
+    ms: { t: "Cara pasang", note: "Untuk telefon Android sahaja.", dl: "Muat turun APK", close: "Tutup", ver: "Versi terkini", pick: "Pilih versi:",
       s: ["Tekan <b>Download anyway</b>", "Buka fail, tekan <b>Install</b>", "Jika keluar Play Protect, tekan <b>More details</b>",
           "Tekan <b>Install without scanning</b>", "Siap! Tekan <b>Open</b>"] },
-    en: { t: "How to install", note: "For Android phones only.", dl: "Download APK", close: "Close", ver: "Latest version",
+    en: { t: "How to install", note: "For Android phones only.", dl: "Download APK", close: "Close", ver: "Latest version", pick: "Choose version:",
       s: ["Tap <b>Download anyway</b>", "Open the file, tap <b>Install</b>", "If Play Protect appears, tap <b>More details</b>",
           "Tap <b>Install without scanning</b>", "Done! Tap <b>Open</b>"] }
   };
-  function apkGuide(url, name) {
+  function apkGuide(url, name, opts) {
     var L = (document.documentElement.lang === "en") ? "en" : "ms", g = G[L];
     var box = document.getElementById("pcApkG");
     if (!box) {
@@ -153,6 +153,8 @@
         "#pcApkG .st img{display:block;width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.08)}" +
         "#pcApkG .ft{padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.07)}" +
         "#pcApkG .dl{display:block;text-align:center;padding:14px;border-radius:14px;font-weight:800;font-size:16px;text-decoration:none;background:linear-gradient(180deg,#f1d27a,#d4af37);color:#1a1405}" +
+        "#pcApkG .op{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}#pcApkG .op button{flex:1 1 40%;padding:11px 10px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:#13241c;color:#eef4f0;font:800 14px inherit;font-family:inherit;cursor:pointer}" +
+        "#pcApkG .op button.on{background:#d4af37;color:#1a1405;border-color:#d4af37}#pcApkG .ol{font-size:13px;color:#9db3a7;margin:0 0 8px;font-weight:700}" +
         "@media(min-width:600px){#pcApkG{align-items:center}#pcApkG .bx{border-radius:22px}}";
       document.head.appendChild(css);
       box = document.createElement("div"); box.id = "pcApkG";
@@ -165,13 +167,35 @@
       '<div class="bx"><div class="hd"><b>' + g.t + " " + esc(name) + '</b><button class="x" data-x aria-label="' + g.close + '">✕</button></div>' +
       '<div class="bd"><p class="nt">' + g.note + ' <span id="pcVer"></span></p>' +
       g.s.map(function (t, i) { return '<div class="st"><p><i>' + (i + 1) + "</i><span>" + t + '</span></p><img src="' + BASE + "img/apk-" + (i + 1) + '.jpg" alt="" loading="lazy"></div>'; }).join("") +
-      '</div><div class="ft"><a class="dl" href="' + esc(url) + '" download>⬇ ' + g.dl + "</a></div></div>";
+      '</div><div class="ft">' +
+      (opts && opts.length > 1 ? '<p class="ol">' + g.pick + '</p><div class="op">' + opts.map(function (o, i) { return '<button type="button" data-o="' + i + '"' + (i === 0 ? ' class="on"' : "") + ">" + esc(o.label || ("APK " + (i + 1))) + "</button>"; }).join("") + "</div>" : "") +
+      '<a class="dl" href="' + esc(url) + '" download>⬇ ' + g.dl + "</a></div></div>";
     box.classList.add("show"); document.body.style.overflow = "hidden";
-    resolveApk(url).then(function (r) {
-      if (!r) return;
-      var dl = box.querySelector(".dl"); if (dl) { dl.href = r.url; dl.textContent = "⬇ " + g.dl + " " + r.tag; }
-      var v = box.querySelector("#pcVer"); if (v) v.textContent = "· " + g.ver + ": " + r.tag;
+    var cur = 0;
+    function pick(u, i) {
+      cur = i;
+      var dl = box.querySelector(".dl"); dl.href = u; dl.textContent = "⬇ " + g.dl;
+      var v = box.querySelector("#pcVer"); v.textContent = "";
+      resolveApk(u).then(function (r) {
+        if (!r || cur !== i) return;
+        dl.href = r.url; dl.textContent = "⬇ " + g.dl + " " + r.tag;
+        v.textContent = "· " + g.ver + ": " + r.tag;
+      });
+    }
+    box.querySelectorAll("[data-o]").forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.getAttribute("data-o");
+        box.querySelectorAll("[data-o]").forEach(function (x) { x.classList.toggle("on", x === b); });
+        pick(opts[i].url, i);
+      };
     });
+    pick(url, 0);
+  }
+  /* Senarai pilihan APK sesuatu app: utama + tambahan (maks 4) */
+  function apkOpts(a) {
+    if (!a || a.type !== "apk") return [];
+    var l = [{ label: a.apkLabel || "", url: a.apk || "" }].concat(Array.isArray(a.apks) ? a.apks : []);
+    return l.filter(function (o) { return o && /^https?:\/\//.test(o.url || ""); }).slice(0, 4);
   }
 
   /* Versi APK terkini: disemak terus dari GitHub bila app ditekan (sentiasa terkini).
@@ -207,7 +231,9 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[data-apk]");
     if (!a || !a.getAttribute("href")) return;
-    e.preventDefault(); apkGuide(a.href, a.getAttribute("data-apk"));
+    e.preventDefault();
+    var id = a.getAttribute("data-apkid"), app = id && APPS.find(function (x) { return x.id === id; });
+    apkGuide(a.href, a.getAttribute("data-apk"), apkOpts(app));
   });
 
   /* ===== Statistik klik (1 kiraan / telefon / app / jenis / hari) =====
@@ -239,5 +265,5 @@
   cached();
   window.PC = { FIREBASE: FIREBASE, DOC_PATH: DOC_PATH, ADMIN_EMAIL: ADMIN_EMAIL, CATS: CATS, COLORS: COLORS,
     DEFAULTS: DEFAULTS, APPS: APPS, load: load, setList: setList, withNew: withNew, priceLabel: priceLabel, link: link,
-    initials: initials, openAdmin: openAdmin, remember: remember, apkGuide: apkGuide, track: track, dayKey: dayKey };
+    initials: initials, openAdmin: openAdmin, remember: remember, apkGuide: apkGuide, apkOpts: apkOpts, track: track, dayKey: dayKey };
 })();

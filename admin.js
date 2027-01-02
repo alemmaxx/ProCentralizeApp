@@ -276,6 +276,7 @@ function renderEdit(i, isNew = false) {
         </div></div>
       <div class="f ${a.type === "apk" ? "" : "hide"}" id="pcApk"><label>Pautan APK</label>
         <input class="in" type="url" id="apkUrl" value="${esc(a.apk)}" placeholder="https://procentralizeapp.web.app/apk/NamaApp">
+        <div id="pcApkX" style="margin-top:10px">${apkRows(a)}</div>
       </div>
       <div class="f"><label>Pautan iklan (pilihan)</label><input class="in" type="url" data-k="ad" value="${esc(a.ad)}" placeholder="https://"></div>
       <button class="btn red" style="width:100%" data-del>Padam app ini</button>
@@ -304,6 +305,20 @@ function renderEdit(i, isNew = false) {
     dirty = true;
   });
   q("#apkUrl").oninput = e => { a.apk = e.target.value.trim(); a.apkName = ""; a.apkSize = 0; dirty = true; };
+  const apkX = q("#pcApkX");
+  apkX.addEventListener("input", e => {
+    const el = e.target; if (el.id === "apkLbl") { a.apkLabel = el.value; dirty = true; return; }
+    const r = el.closest("[data-r]"); if (!r) return;
+    a.apks = Array.isArray(a.apks) ? a.apks : [];
+    const o = a.apks[+r.dataset.r]; if (!o) return;
+    o[el.dataset.f] = el.value.trim(); dirty = true;
+  });
+  apkX.addEventListener("click", e => {
+    a.apks = Array.isArray(a.apks) ? a.apks : [];
+    if (e.target.closest("[data-addapk]")) { if (a.apks.length < 3) a.apks.push({ label: "", url: "" }); }
+    else { const d = e.target.closest("[data-delapk]"); if (!d) return; a.apks.splice(+d.dataset.delapk, 1); }
+    dirty = true; apkX.innerHTML = apkRows(a);
+  });
   root.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => q("#fImg").click());
   const rm = q("[data-rmimg]"); if (rm) rm.onclick = () => { a.img = ""; dirty = true; renderEdit(i, isNew); };
   q("#fImg").onchange = async e => {
@@ -325,11 +340,21 @@ function renderEdit(i, isNew = false) {
     renderList(dirty ? "Ada perubahan — tekan Simpan" : "");
   };
 }
+function apkRows(a) {
+  const x = Array.isArray(a.apks) ? a.apks : [];
+  return `${x.length ? `<input class="in" id="apkLbl" value="${esc(a.apkLabel || "")}" placeholder="Nama pilihan ini (cth: Telefon)" style="margin-bottom:10px">` : ""}` +
+    x.map((o, k) => `<div data-r="${k}" style="border:1px dashed rgba(212,175,55,.3);border-radius:12px;padding:10px;margin-bottom:8px">
+      <div style="display:flex;gap:8px;margin-bottom:8px"><input class="in" data-f="label" value="${esc(o.label)}" placeholder="Nama (cth: Android TV)" style="flex:1">
+      <button type="button" class="btn red" data-delapk="${k}" style="padding:0 12px">✕</button></div>
+      <input class="in" type="url" data-f="url" value="${esc(o.url)}" placeholder="https://procentralizeapp.web.app/apk/NamaApp"></div>`).join("") +
+    (x.length < 3 ? `<button type="button" class="btn line" data-addapk style="width:100%">＋ Tambah pilihan APK</button>` : "");
+}
 function say(t, cls = "") { const m = root.querySelector("#pcMsg"); if (m) { m.textContent = t; m.className = "msg " + cls; } }
 function problem(a) {
   if (!a.name.trim()) return "Isi nama app";
   if ((a.plan === "monthly" || a.plan === "lifetime") && !(a.price > 0)) return a.name + ": isi harga RM";
   if (a.type === "apk" && !/^https?:\/\/\S+/.test(a.apk || "")) return a.name + ": isi pautan APK";
+  if (a.type === "apk" && (a.apks || []).some(o => !/^https?:\/\/\S+/.test(o.url || ""))) return a.name + ": isi pautan untuk setiap pilihan APK";
   if (a.type !== "apk" && !/^https?:\/\/\S+/.test(a.url)) return a.name + ": pautan mesti bermula https://";
   if ((a.ad || "").trim() && !/^https?:\/\/\S+/.test(a.ad.trim())) return a.name + ": pautan iklan mesti bermula https://";
   return "";
@@ -373,7 +398,8 @@ async function save() {
   const btn = root.querySelector("#pcSave"); btn.disabled = true; say("Menyimpan…");
   const clean = list.map(a => ({
     id: a.id, name: a.name.trim(), cat: a.cat, type: a.type === "apk" ? "apk" : "web",
-    url: a.type === "apk" ? "" : a.url.trim(), apk: a.apk || "", apkName: a.apkName || "", apkSize: a.apkSize || 0,
+    url: a.type === "apk" ? "" : a.url.trim(), apk: a.apk || "", apkName: a.apkName || "", apkSize: a.apkSize || 0, apkLabel: a.type === "apk" && (a.apks || []).length ? (a.apkLabel || "").trim() : "",
+    apks: a.type === "apk" ? (a.apks || []).slice(0, 3).map(o => ({ label: (o.label || "").trim(), url: (o.url || "").trim() })) : [],
     img: a.img || "", plan: a.plan || "", price: (a.plan === "monthly" || a.plan === "lifetime") ? a.price : 0, note: (a.note || "").trim(),
     ms: (a.ms || "").trim(), en: (a.en || "").trim(), show: a.show !== false, frame: a.frame === true, ad: (a.ad || "").trim(), c1: a.c1, c2: a.c2
   }));

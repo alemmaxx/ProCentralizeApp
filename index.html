@@ -229,7 +229,7 @@ function render(){
   $("#grid").className = "grid" + (shown.length > 15 ? " s" : shown.length > 6 ? " m" : "");
   const html = shown.map(a=>{
     const url = PC.link(a);
-    const attr = url ? `href="${esc(url)}"` + (a.type==="apk" ? ` data-apk="${esc(a.name)}"` : (a.frame===true ? ` data-open="${esc(a.id)}"` : (STANDALONE ? "" : ` target="_blank" rel="noopener"`))) : "";
+    const attr = url ? `href="${esc(url)}"` + (a.type==="apk" ? ` data-apk="${esc(a.name)}" data-apkid="${esc(a.id)}"` : (a.frame===true ? ` data-open="${esc(a.id)}"` : (STANDALONE ? "" : ` target="_blank" rel="noopener"`))) : "";
     const logo = a.img
       ? `<span class="logo pic"><img src="${esc(a.img)}" alt="${esc(a.name)}" fetchpriority="high" decoding="async"></span>`
       : `<span class="logo" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.ini)}</span>`;
@@ -362,7 +362,7 @@ function hOpen(h){
   hAdd(h.id, h.kind, h.url);
   const a = PC.APPS.find(x=>x.id===h.id);
   if (h.kind === "ad" && a && a.ad === h.url) return openApp(a.id, true, true);
-  if (h.kind === "apk") return PC.apkGuide(h.url, a ? a.name : h.name);
+  if (h.kind === "apk") return PC.apkGuide(a ? PC.link(a) : h.url, a ? a.name : h.name, PC.apkOpts(a));
   if (a && a.frame === true && a.url === h.url) return openApp(a.id);
   if (STANDALONE) location.href = h.url; else window.open(h.url, "_blank", "noopener");
 }
