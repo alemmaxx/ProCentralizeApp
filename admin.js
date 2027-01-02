@@ -73,7 +73,9 @@ function mount() {
 #pcA .seg button.on{background:#d4af37;border-color:#d4af37;color:#1a1405}
 #pcA .err{color:#fca5a5;font-size:13px;min-height:18px;margin-top:8px}
 #pcA .item{display:flex;align-items:center;gap:12px;background:#13241c;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:10px 12px;margin-bottom:10px}
-#pcA .item.off{opacity:.5}
+#pcA .item.off>.t,#pcA .item.off>.ord,#pcA .item.off>img,#pcA .item.off>.th{opacity:.45}
+#pcA .vis{flex:none;border:1px solid rgba(255,255,255,.18);background:#1d2b24;color:#9db3a7;border-radius:10px;padding:6px 8px;font-weight:800;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap}
+#pcA .vis.on{background:rgba(212,175,55,.15);border-color:rgba(212,175,55,.6);color:#f3d77a}
 #pcA .th{flex:none;width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;background-size:cover;background-position:center}
 #pcA .item .t{flex:1;min-width:0}
 #pcA .item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -182,7 +184,7 @@ function renderList(msg = "", cls = "") {
           <div class="ord"><button data-up title="Naik">▲</button><button data-down title="Turun">▼</button></div>
           ${thumb(a)}
           <div class="t"><b>${esc(a.name)}</b><small>${tags(a) || "Tiada harga"}</small></div>
-          <label class="sw" title="Tunjuk"><input type="checkbox" data-show ${a.show !== false ? "checked" : ""}><span></span></label>
+          <button type="button" class="vis ${a.show === false ? "" : "on"}" data-show>${a.show === false ? "🚫 Sorok" : "👁 Tunjuk"}</button>
           <button class="btn line sm" data-edit>Ubah</button>
           <div class="stat" data-stat="${esc(a.id)}"></div>
         </div>`).join("") || `<p style="color:#9db3a7">Tiada app.</p>`}
@@ -203,7 +205,11 @@ function renderList(msg = "", cls = "") {
   root.querySelectorAll(".item").forEach(el => {
     const i = +el.dataset.i;
     el.querySelector("[data-edit]").onclick = () => renderEdit(i);
-    el.querySelector("[data-show]").onchange = e => { list[i].show = e.target.checked; el.classList.toggle("off", !e.target.checked); mark(); };
+    el.querySelector("[data-show]").onclick = e => {
+      const on = list[i].show === false; list[i].show = on;
+      const b = e.currentTarget; b.classList.toggle("on", on); b.textContent = on ? "👁 Tunjuk" : "🚫 Sorok";
+      el.classList.toggle("off", !on); mark();
+    };
     el.querySelector("[data-up]").onclick = () => { if (i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; dirty = true; renderList(); } };
     el.querySelector("[data-down]").onclick = () => { if (i < list.length - 1) { [list[i + 1], list[i]] = [list[i], list[i + 1]]; dirty = true; renderList(); } };
   });
